@@ -83,23 +83,24 @@
 ### 2.1 전체 흐름
 
 ```mermaid
-flowchart TB
-    A["<b>Input</b><br/>multi-view images 20장<br/>(카메라 5대 x timestep 4개, 240x160 RGB)<br/>+ camera pose, intrinsics, timestamp"]
-    A --> B["<b>Plücker ray embedding</b><br/>화소마다 6D ray (d, o x d)<br/>RGB 와 concat, 9 channel"]
-    B --> C["<b>Patch embedding</b><br/>Conv2d 8x8, stride 8<br/>9 channel 패치를 768-d token 으로<br/>(사진당 600 token, 합계 12,000)"]
-    C --> D["<b>Positional embedding</b> (learnable)<br/>+ <b>Timestep embedding</b><br/>(sinusoidal encoding + MLP)"]
-    D --> E["<b>Learnable special tokens</b> concat<br/>sky token 1, affine token 5, motion token 16<br/>(합계 12,022 token)"]
-    E --> F["<b>Transformer encoder</b> (ViT-Base)<br/>Transformer block x 12<br/>LayerNorm, Multi-Head Self-Attention (12 head),<br/>LayerNorm, MLP (768-3072-768), residual<br/>모든 사진의 token 이 서로 attention (global)"]
-    F --> G["<b>Final LayerNorm</b>"]
-    G --> H["<b>Gaussian head</b><br/>Linear 768 to 8x8x12, unpatchify<br/>depth (sigmoid, 0.2 to 400 m), scale (exp),<br/>rotation (quaternion), opacity (sigmoid), RGB"]
-    G --> I["<b>Motion head</b><br/>ConvTranspose2d x3 로 화소 해상도 upsampling<br/>motion token query 와 pixel key 의 dot product<br/>softmax 로 velocity basis 16개를 가중합"]
-    G --> J["<b>Sky head</b><br/>ModulatedLinear<br/>ray direction 에서 sky RGB"]
-    G --> K["<b>Affine head</b><br/>Linear, 카메라별 3x4 color transform<br/>(exposure 보정)"]
-    H --> L["<b>Pixel-aligned 3D Gaussians</b><br/>768,000 개 (화소마다 1개)<br/>위치 = ray origin + depth x direction"]
-    I --> L
-    L --> M["<b>Differentiable rasterizer</b> (gsplat)<br/>target time 위치 = 위치 + velocity x 시간 차<br/>렌더 3에서 4 ms / frame"]
-    J --> M
-    K --> M
+flowchart LR
+    A["<b>Input</b><br/>images 20장<br/>5 cam x 4 timestep<br/>240x160 RGB<br/>+ pose, timestamp"]
+    B["<b>Plücker ray<br/>embedding</b><br/>화소마다 6D ray<br/>RGB 와 concat<br/>(9 channel)"]
+    C["<b>Patch embedding</b><br/>Conv2d 8x8<br/>768-d token<br/>사진당 600개"]
+    D["<b>Positional +<br/>Timestep embedding</b><br/>+ special tokens<br/>sky 1, affine 5,<br/>motion 16"]
+    E["<b>Transformer encoder</b><br/>ViT-Base<br/>Transformer block x 12<br/>(LayerNorm, MHSA 12 head,<br/>MLP, residual)<br/>12,022 token global attention"]
+    F["<b>Gaussian head</b><br/>Linear, unpatchify<br/>depth, scale, rotation,<br/>opacity, RGB"]
+    G["<b>Motion head</b><br/>ConvTranspose2d upsampling<br/>softmax x velocity basis"]
+    H["<b>Sky head</b><br/>ModulatedLinear"]
+    I["<b>Affine head</b><br/>카메라별 3x4<br/>color transform"]
+    J["<b>Pixel-aligned<br/>3D Gaussians</b><br/>768,000 개<br/>+ velocity"]
+    K["<b>Differentiable<br/>rasterizer</b> (gsplat)<br/>target time 렌더<br/>3에서 4 ms / frame"]
+    A --> B --> C --> D --> E
+    E --> F --> J
+    E --> G --> J
+    E --> H --> K
+    E --> I --> K
+    J --> K
 ```
 
 **사진 20장을 한 번에 넣고, Transformer 가 사진들 사이의 관계에서 거리와 움직임을 알아냄**
