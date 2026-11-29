@@ -83,18 +83,23 @@
 ### 2.1 전체 흐름
 
 ```mermaid
-flowchart LR
-    A["입력<br/>카메라 5대, 4개 시각<br/>사진 20장 (240x160)<br/>+ 카메라 위치, 시각"] --> B["광선 정보 붙이기<br/>화소마다 Plücker 좌표"]
-    B --> C["토큰화<br/>8x8 조각 하나를<br/>토큰 하나로<br/>(사진당 600개)"]
-    C --> D["특수 토큰 추가<br/>하늘 1, 노출 5,<br/>움직임 16"]
-    D --> E["Transformer<br/>ViT-Base 12층<br/>모든 사진의 토큰이<br/>서로를 참고"]
-    E --> F["Gaussian head<br/>화소마다 깊이, 크기,<br/>회전, 불투명도, 색"]
-    E --> G["Motion head<br/>화소마다 속도"]
-    E --> H["하늘, 노출 head"]
-    F --> I["3D Gaussian<br/>76.8만 개"]
-    G --> I
-    I --> J["원하는 시각, 원하는 시점으로<br/>렌더 (장당 3에서 4 ms)"]
-    H --> J
+flowchart TB
+    A["<b>Input</b><br/>multi-view images 20장<br/>(카메라 5대 x timestep 4개, 240x160 RGB)<br/>+ camera pose, intrinsics, timestamp"]
+    A --> B["<b>Plücker ray embedding</b><br/>화소마다 6D ray (d, o x d)<br/>RGB 와 concat, 9 channel"]
+    B --> C["<b>Patch embedding</b><br/>Conv2d 8x8, stride 8<br/>9 channel 패치를 768-d token 으로<br/>(사진당 600 token, 합계 12,000)"]
+    C --> D["<b>Positional embedding</b> (learnable)<br/>+ <b>Timestep embedding</b><br/>(sinusoidal encoding + MLP)"]
+    D --> E["<b>Learnable special tokens</b> concat<br/>sky token 1, affine token 5, motion token 16<br/>(합계 12,022 token)"]
+    E --> F["<b>Transformer encoder</b> (ViT-Base)<br/>Transformer block x 12<br/>LayerNorm, Multi-Head Self-Attention (12 head),<br/>LayerNorm, MLP (768-3072-768), residual<br/>모든 사진의 token 이 서로 attention (global)"]
+    F --> G["<b>Final LayerNorm</b>"]
+    G --> H["<b>Gaussian head</b><br/>Linear 768 to 8x8x12, unpatchify<br/>depth (sigmoid, 0.2 to 400 m), scale (exp),<br/>rotation (quaternion), opacity (sigmoid), RGB"]
+    G --> I["<b>Motion head</b><br/>ConvTranspose2d x3 로 화소 해상도 upsampling<br/>motion token query 와 pixel key 의 dot product<br/>softmax 로 velocity basis 16개를 가중합"]
+    G --> J["<b>Sky head</b><br/>ModulatedLinear<br/>ray direction 에서 sky RGB"]
+    G --> K["<b>Affine head</b><br/>Linear, 카메라별 3x4 color transform<br/>(exposure 보정)"]
+    H --> L["<b>Pixel-aligned 3D Gaussians</b><br/>768,000 개 (화소마다 1개)<br/>위치 = ray origin + depth x direction"]
+    I --> L
+    L --> M["<b>Differentiable rasterizer</b> (gsplat)<br/>target time 위치 = 위치 + velocity x 시간 차<br/>렌더 3에서 4 ms / frame"]
+    J --> M
+    K --> M
 ```
 
 **사진 20장을 한 번에 넣고, Transformer 가 사진들 사이의 관계에서 거리와 움직임을 알아냄**
@@ -155,13 +160,52 @@ flowchart LR
 
 - 학습 과정과 결과 영상은 [STORM re-fine-tune 결과](tech/%5BDIGLAB%5D%5B26-11-29%5D_STORM_refinetune_%EA%B2%B0%EA%B3%BC.md) 문서에 있음
 
-![](../res_wjdaksry/1129/drive_33a03a15_on_ft50_ft229_difixplus_10s.jpg)
+### 학습에 안 쓴 장면 5개 예시
 
-* 학습에 안 쓴 알파마요 장면(시내 거리) 정면. 위부터 실제 사진, 1차 fine-tune, 2차 fine-tune, 2차 fine-tune 에 Difix3D+ 후처리
+> 위부터 Ground Truth / Waymo 공개 가중치 / finetuning (ours) / finetuning + Difix3D+. 캡션 옆 빨간 글씨 = 시간 비용 (RTX 4090 실측). FF 는 2초 구간 하나에 STORM 한 번, Difix3D+ 는 화면 한 장당 보정 비용
 
-https://github.com/user-attachments/assets/05228d9d-4e1c-40c1-917e-ec6d3419436e
+| 장면 | 특징 | Waymo 공개 가중치 | finetuning (ours) | ours + Difix3D+ |
+|---|---|---|---|---|
+| 알파마요 33a03a15 | 시내 거리, 흐림 | 17.00 | **21.21** | **21.51** |
+| 알파마요 ae590fb9 | 나무 많은 주택가, 역광 | 14.70 | 17.44 | **18.04** |
+| 알파마요 058 | 주택가 | 15.10 | **19.27** | **19.78** |
+| 알파마요 58034bc0 | 상가 거리, 맑음 | 13.40 | **16.31** | **16.89** |
+| ADI 골목 | 다른 데이터셋, 좁은 골목 | 14.81 | **17.13** | **17.18** |
 
-* 같은 장면의 주행 영상
+**정면 주행 PSNR. 다섯 장면 모두 ours 가 Waymo 공개 가중치보다 2.3 에서 4.2 높음**
+
+- 시간: FF 구간당 74 ms 로 두 모델이 같음 (ADI 78 ms). Difix3D+ 는 화면 한 장당 292 에서 300 ms 가 더 듦
+- 세부 수치와 왼쪽 카메라 결과는 tech 문서 4절, 5절
+
+![](../res_wjdaksry/1130/drive_33a03a15_front_waymo_ours_difixplus_f100.jpg)
+
+* 알파마요 33a03a15 (시내 거리, 흐림), 10초
+
+![](../res_wjdaksry/1130/drive_33a03a15_front_waymo_ours_difixplus.mp4)
+
+![](../res_wjdaksry/1130/drive_ae590fb9_front_waymo_ours_difixplus_f100.jpg)
+
+* 알파마요 ae590fb9 (나무 많은 주택가, 역광), 10초
+
+![](../res_wjdaksry/1130/drive_ae590fb9_front_waymo_ours_difixplus.mp4)
+
+![](../res_wjdaksry/1130/drive_058bf960_front_waymo_ours_difixplus_f100.jpg)
+
+* 알파마요 058 (주택가), 10초
+
+![](../res_wjdaksry/1130/drive_058bf960_front_waymo_ours_difixplus.mp4)
+
+![](../res_wjdaksry/1130/drive_58034bc0_front_waymo_ours_difixplus_f100.jpg)
+
+* 알파마요 58034bc0 (상가 거리, 맑음), 10초
+
+![](../res_wjdaksry/1130/drive_58034bc0_front_waymo_ours_difixplus.mp4)
+
+![](../res_wjdaksry/1130/drive_adi_alley_waymo_ours_difixplus_f099.jpg)
+
+* ADI 골목 (다른 데이터셋), 6.6초
+
+![](../res_wjdaksry/1130/drive_adi_alley_waymo_ours_difixplus.mp4)
 
 ### 남은 한계
 

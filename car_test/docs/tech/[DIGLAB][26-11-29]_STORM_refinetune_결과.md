@@ -10,9 +10,10 @@
 | feed-forward | 장면마다 최적화하지 않고, 미리 학습한 신경망을 한 번 통과시켜 장면을 얻는 방식 |
 | Waymo 가중치 | 공개 STORM-B/8 가중치. Waymo 정면 쪽 카메라 3대로 학습 |
 | 1차 fine-tune | 11/27~28 학습. 알파마요 clip 50개, 마스크 없음 |
-| 2차 fine-tune | 11/29 학습. clip 229개, 렌즈 밖·차체·하늘 마스크, 뒤쪽 카메라 렌즈 중심 crop. 이 문서의 최종 모델 |
+| 2차 fine-tune = finetuning (ours) | 11/29 학습. clip 229개, 렌즈 밖·차체·하늘 마스크, 뒤쪽 카메라 렌즈 중심 crop. 이 문서의 최종 모델. 영상 캡션에서는 finetuning (ours) |
+| FF 시간 | STORM 을 한 번 통과시키는 시간 (2초 구간 하나, 사진 20장). 영상 캡션 옆 빨간 글씨 |
 | clip | 알파마요(NVIDIA PhysicalAI-AV) 데이터의 20초 주행 단위. 장소·시간·차량이 서로 다름 |
-| 학습 안 한 환경 | 알파마요 058, ae590fb9(나무 많은 주택가, 역광), 33a03a15(시내 거리, 흐림), 그리고 다른 데이터셋인 ADI 골목 |
+| 학습 안 한 환경 | 알파마요 058, 평가 clip 33a03a15(시내 거리, 흐림)·ae590fb9(나무 많은 주택가, 역광)·58034bc0(상가 거리, 맑음), 그리고 다른 데이터셋인 ADI 골목 |
 | 입력 마스크 | 입력 화소 중 렌즈 밖, 자기 차 차체, 하늘(시험에서는 동적 객체도)에서 나온 Gaussian 의 불투명도를 0으로 만드는 처리 |
 | 구간 합치기 (Gaussian merge) | 0.5초(ADI 1초)마다 시작하는 2초 구간들의 Gaussian 을 한 좌표계로 옮겨 불투명도 가중치로 섞어 렌더하는 방식 |
 | 평가 PSNR | 평가 clip 6개에서 렌즈 안, 차체 아님, 하늘 아님 화소만 채점한 PSNR (240×160 입력 화각) |
@@ -27,7 +28,8 @@
 - STORM 은 20초 주행 하나를 약 10초에 맵으로 만듦 (구간당 78 ms, 렌더 장당 3~4 ms, RTX 4090 실측)
 - Waymo 가중치는 정면 위주라 뒤쪽 카메라 PSNR 13.65~15.44 — 맵에 필요한 측면·뒤쪽이 안 됨
 - 알파마요로 2단계 fine-tune → 평가 PSNR **17.16(Waymo) → 22.01(1차) → 23.01(2차)**, 뒤쪽 카메라 21.78~23.33
-- 학습 안 한 알파마요 장면 주행 PSNR: 시내 거리 정면 **19.69 → 21.21**, 왼쪽 카메라 **16.08 → 18.52** (1차 → 2차)
+- 학습 안 한 장면 5개(알파마요 4, ADI 1) 주행 PSNR 이 Waymo 공개 가중치보다 모두 **+1.9~4.2 dB** 높음. 시내 거리 정면 **17.00(Waymo) → 19.69(1차) → 21.21(ours)**
+- FF 는 구간당 74 ms 로 Waymo 와 같음. Difix3D+ 는 화면 한 장당 292~300 ms 추가
 - 다른 데이터셋 ADI 골목에서도 주행 PSNR **16.69 → 17.13**. 건물 사이 하늘이 하얀 Gaussian 덩어리에서 파란 하늘로 바뀜
 - 자기 차 보닛과 렌즈 밖 검은 덩어리가 맵에서 사라짐. 하늘은 Gaussian 없이 비우고 파란 그라데이션으로 채움
 
@@ -172,67 +174,88 @@ https://github.com/user-attachments/assets/e691cdae-7a02-47f3-8497-39bf38e80ca3
 
 ## 4. 학습 안 한 환경에서 추론
 
-> 하늘은 Gaussian 없이 파란 그라데이션. 줄 순서 = 실제 사진, 1차 fine-tune, 2차 fine-tune, 2차 + Difix3D+
+> 하늘은 Gaussian 없이 파란 그라데이션. 영상 줄 순서 = Ground Truth, Waymo 공개 가중치, finetuning (ours, 2차 fine-tune), finetuning + Difix3D+
 
-| 주행 PSNR | 1차 fine-tune | 2차 fine-tune | 2차 + Difix3D+ |
-|---|---|---|---|
-| 알파마요 33a03a15 정면 (시내 거리) | 19.69 | **21.21** | **21.51** |
-| 알파마요 33a03a15 왼쪽 카메라 | 16.08 | **18.52** | 18.01 |
-| 알파마요 ae590fb9 정면 (역광 주택가) | 17.48 | 17.44 | **18.04** |
-| 알파마요 ae590fb9 왼쪽 카메라 | 15.11 | **16.33** | **16.76** |
-| 알파마요 058 정면 | 19.6 | **20.1** | |
-| ADI 골목 정면 (다른 데이터셋) | 16.69 | **17.13** | **17.18** |
+| 주행 PSNR | Waymo 공개 가중치 | 1차 fine-tune | **finetuning (ours)** | ours + Difix3D+ |
+|---|---|---|---|---|
+| 알파마요 33a03a15 정면 (시내 거리, 흐림) | 17.00 | 19.69 | **21.21** | **21.51** |
+| 알파마요 ae590fb9 정면 (나무 많은 주택가, 역광) | 14.70 | 17.48 | 17.44 | **18.04** |
+| 알파마요 058 정면 (주택가) | 15.10 | — | **19.27** | **19.78** |
+| 알파마요 58034bc0 정면 (상가 거리, 맑음) | 13.40 | — | **16.31** | **16.89** |
+| ADI 골목 정면 (다른 데이터셋) | 14.81 | 16.69 | **17.13** | **17.18** |
+| 알파마요 33a03a15 왼쪽 카메라 | 15.96 | 16.08 | **18.52** | 18.01 |
+| 알파마요 ae590fb9 왼쪽 카메라 | 14.40 | 15.11 | **16.33** | **16.76** |
 
-**2차가 여섯 경우 중 다섯 번 이김. 역광 주택가 정면만 같음**
+<sub>— = 같은 조건으로 재지 않음. 058 은 11/29 표의 20.1 에서 19.27 로 바뀜 — 하늘을 STORM sky head 대신 다른 장면과 같은 파란 그라데이션으로 채운 조건으로 다시 잼.</sub>
 
-* 왼쪽 카메라에서 차이가 가장 큼 — 1차는 화면 왼쪽 1/5 이 검은 덩어리 (뒤쪽 카메라에 찍힌 차체·렌즈 밖이 Gaussian 으로 남은 것)
-* 역광 장면은 두 모델 모두 해 쪽 나무 그늘이 뭉개짐
+**ours 가 Waymo 공개 가중치보다 일곱 경우 모두 +1.9~4.2 dB 높음**
+
+* 장면 5개는 모두 학습에 안 쓴 곳 — 알파마요 평가 clip 3개(33a03a15, ae590fb9, 58034bc0) + 058 + 다른 데이터셋 ADI
+* Waymo 가중치는 자기 차 보닛을 노면 위 Gaussian 으로 그리고, 신호등·가로등이 위로 길게 번짐
+* 왼쪽 카메라에서 1차 대비 차이가 가장 큼 — 1차는 화면 왼쪽 1/5 이 검은 덩어리 (뒤쪽 카메라에 찍힌 차체·렌즈 밖이 Gaussian 으로 남은 것)
 * ADI 골목은 카메라 배치·화각·차량이 모두 알파마요와 다름 (360° 영상에서 잘라낸 시점)
+
+| 시간 (RTX 4090 실측, 중앙값) | Waymo 공개 가중치 | finetuning (ours) | ours + Difix3D+ |
+|---|---|---|---|
+| FF (STORM 한 번, 2초 구간 사진 20장) | 75 ms (ADI 78 ms) | 74 ms (ADI 78 ms) | 74 ms (ADI 78 ms) |
+| 구간 합치기 + 렌더 | 장당 3.8~4.2 ms | 장당 4.7~5.0 ms | 장당 4.7~5.0 ms |
+| Difix3D+ 보정 (1024×384, 1 step) | | | **장당 292~300 ms** |
+
+**구조가 같아 FF 시간은 Waymo 와 ours 가 같음. Difix3D+ 를 붙이면 장당 비용이 약 60배로 늘어남**
+
+* 영상 캡션 옆 빨간 글씨가 이 표의 값 — FF 는 구간당, Difix3D+ 는 화면 한 장당
+* FF 는 사진을 GPU 에 올린 뒤 STORM 계산만 잰 값. 사진 읽기까지 넣으면 구간당 약 110~118 ms
 
 ## 5. 결과 영상
 
-### 5.1 알파마요 33a03a15 (시내 거리)
+> 줄 순서 = Ground Truth / Waymo 공개 가중치 / finetuning (ours) / finetuning + Difix3D+. 캡션 옆 빨간 글씨 = 시간 비용 (4절 시간 표)
 
-![](../../res_wjdaksry/1129/drive_33a03a15_on_ft50_ft229_difixplus.mp4)
+### 5.1 알파마요 33a03a15 (시내 거리, 흐림)
 
-https://github.com/user-attachments/assets/05228d9d-4e1c-40c1-917e-ec6d3419436e
+![](../../res_wjdaksry/1130/drive_33a03a15_front_waymo_ours_difixplus.mp4)
 
-* 정면. 1차는 화면 전체가 뿌옇고, 2차는 차선·가로수·표지판이 또렷함
+* 정면. Waymo 는 보닛 자리가 회색 얼룩으로 노면에 남고 왼쪽 차들이 사라짐. ours 는 차선·가로수·표지판이 또렷함
 
-![](../../res_wjdaksry/1129/drive_33a03a15_left_on_ft50_ft229_difixplus.mp4)
+![](../../res_wjdaksry/1130/drive_33a03a15_left_waymo_ours_difixplus.mp4)
 
-https://github.com/user-attachments/assets/79c27fc0-f220-4aad-9915-764c2b135bd1
-
-* 왼쪽 카메라. 지나가는 검은 승용차가 2차에서 반투명하게 번짐
+* 왼쪽 카메라. 지나가는 검은 승용차가 ours 에서 반투명하게 번짐
 
 ### 5.2 알파마요 ae590fb9 (나무 많은 주택가, 역광)
 
-![](../../res_wjdaksry/1129/drive_ae590fb9_on_ft50_ft229_difixplus.mp4)
+![](../../res_wjdaksry/1130/drive_ae590fb9_front_waymo_ours_difixplus.mp4)
 
-https://github.com/user-attachments/assets/04fea53c-3ecb-42cb-b6da-2dbd01dd898d
+* 정면. 해 쪽 나무 그늘은 ours 도 뭉개짐
 
-* 정면
-
-![](../../res_wjdaksry/1129/drive_ae590fb9_left_on_ft50_ft229_difixplus.mp4)
-
-https://github.com/user-attachments/assets/4458ce08-bdfa-45f3-ab6e-9d78afc0d96f
+![](../../res_wjdaksry/1130/drive_ae590fb9_left_waymo_ours_difixplus.mp4)
 
 * 왼쪽 카메라. 화면 왼쪽 끝(차 뒤쪽 방향)이 흐림 — 측면·뒤쪽 입력 사이 빈 각도
 
-### 5.3 ADI 골목 (다른 데이터셋)
+### 5.3 알파마요 058 (주택가)
 
-![](../../res_wjdaksry/1129/drive_adi_alley_ft50_ft229_difixplus.mp4)
+![](../../res_wjdaksry/1130/drive_058bf960_front_waymo_ours_difixplus.mp4)
 
-https://github.com/user-attachments/assets/96c865f6-1287-41ea-a45f-952b1e92a152
+* 정면. 11/28 장면별 3DGS 와 STORM 비교에 쓴 장면
 
-* 정면 90°, 15 fps. 2차는 건물 사이 하늘이 파랗게 비고 노면 표시가 조금 더 또렷함. 가까운 화물차와 오른쪽 건물은 두 모델 모두 번짐
+### 5.4 알파마요 58034bc0 (상가 거리, 맑음)
+
+![](../../res_wjdaksry/1130/drive_58034bc0_front_waymo_ours_difixplus_f100.jpg)
+
+* 정면 10초 정지 화면. Waymo 는 신호등이 위로 길게 번지고 보닛이 노면에 남음. ours 는 신호등 위치가 맞지만 오른쪽에서 달려오는 흰 차가 번짐
+
+![](../../res_wjdaksry/1130/drive_58034bc0_front_waymo_ours_difixplus.mp4)
+
+### 5.5 ADI 골목 (다른 데이터셋)
+
+![](../../res_wjdaksry/1130/drive_adi_alley_waymo_ours_difixplus.mp4)
+
+* 정면 90°, 15 fps. ours 는 건물 사이 하늘이 파랗게 비고 노면 표시가 조금 더 또렷함. 가까운 화물차와 오른쪽 건물은 두 모델 모두 번짐
 * Difix3D+ 는 오른쪽 건물 창문 무늬를 새로 그려 넣음 — 실제 사진과 다른 질감 (점수 +0.05 dB)
 
-![](../../res_wjdaksry/1129/drive_adi_alley_ft50_ft229_difixplus_f099.jpg)
+![](../../res_wjdaksry/1130/drive_adi_alley_waymo_ours_difixplus_f099.jpg)
 
 * ADI 골목 6.6초 정지 화면
 
-### 5.4 Difix3D+ 는 사진처럼 보이지만 내용이 틀릴 수 있음
+### 5.6 Difix3D+ 는 사진처럼 보이지만 내용이 틀릴 수 있음
 
 | 항목 | 관찰 |
 |---|---|
