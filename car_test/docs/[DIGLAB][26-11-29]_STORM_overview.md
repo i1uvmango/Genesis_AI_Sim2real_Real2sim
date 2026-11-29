@@ -177,35 +177,13 @@ flowchart TB
 - 시간: FF 구간당 74 ms 로 두 모델이 같음 (ADI 78 ms). Difix3D+ 는 화면 한 장당 292 에서 300 ms 가 더 듦
 - 세부 수치와 왼쪽 카메라 결과는 tech 문서 4절, 5절
 
-![](../res_wjdaksry/1130/drive_33a03a15_front_waymo_ours_difixplus_f100.jpg)
+<table>
+<tr><th>알파마요 33a03a15<br/><sub>시내 거리, 흐림</sub></th><th>알파마요 ae590fb9<br/><sub>역광 주택가</sub></th><th>알파마요 058<br/><sub>주택가</sub></th><th>알파마요 58034bc0<br/><sub>상가 거리, 맑음</sub></th><th>ADI 골목<br/><sub>다른 데이터셋</sub></th></tr>
+<tr><td><a href="../res_wjdaksry/1130/drive_33a03a15_front_waymo_ours_difixplus_f100.jpg"><img src="../res_wjdaksry/1130/drive_33a03a15_front_waymo_ours_difixplus_f100.jpg" width="170"/></a></td><td><a href="../res_wjdaksry/1130/drive_ae590fb9_front_waymo_ours_difixplus_f100.jpg"><img src="../res_wjdaksry/1130/drive_ae590fb9_front_waymo_ours_difixplus_f100.jpg" width="170"/></a></td><td><a href="../res_wjdaksry/1130/drive_058bf960_front_waymo_ours_difixplus_f100.jpg"><img src="../res_wjdaksry/1130/drive_058bf960_front_waymo_ours_difixplus_f100.jpg" width="170"/></a></td><td><a href="../res_wjdaksry/1130/drive_58034bc0_front_waymo_ours_difixplus_f100.jpg"><img src="../res_wjdaksry/1130/drive_58034bc0_front_waymo_ours_difixplus_f100.jpg" width="170"/></a></td><td><a href="../res_wjdaksry/1130/drive_adi_alley_waymo_ours_difixplus_f099.jpg"><img src="../res_wjdaksry/1130/drive_adi_alley_waymo_ours_difixplus_f099.jpg" width="170"/></a></td></tr>
+<tr><td align="center"><a href="https://github.com/user-attachments/assets/8ceb64c7-3aa0-4008-9357-b8cfa31cc8e7">영상</a></td><td align="center"><a href="https://github.com/user-attachments/assets/8d35ef49-1d1f-4ae7-a77d-485e03002e2f">영상</a></td><td align="center"><a href="https://github.com/user-attachments/assets/e41560f7-0c25-4e0b-b8a7-b8fb703e3301">영상</a></td><td align="center"><a href="https://github.com/user-attachments/assets/38d73b27-9458-42fb-aed9-de15f88283e4">영상</a></td><td align="center"><a href="https://github.com/user-attachments/assets/37f1e577-3564-4007-b396-8f7de5c5a416">영상</a></td></tr>
+</table>
 
-* 알파마요 33a03a15 (시내 거리, 흐림), 10초
-
-![](../res_wjdaksry/1130/drive_33a03a15_front_waymo_ours_difixplus.mp4)
-
-![](../res_wjdaksry/1130/drive_ae590fb9_front_waymo_ours_difixplus_f100.jpg)
-
-* 알파마요 ae590fb9 (나무 많은 주택가, 역광), 10초
-
-![](../res_wjdaksry/1130/drive_ae590fb9_front_waymo_ours_difixplus.mp4)
-
-![](../res_wjdaksry/1130/drive_058bf960_front_waymo_ours_difixplus_f100.jpg)
-
-* 알파마요 058 (주택가), 10초
-
-![](../res_wjdaksry/1130/drive_058bf960_front_waymo_ours_difixplus.mp4)
-
-![](../res_wjdaksry/1130/drive_58034bc0_front_waymo_ours_difixplus_f100.jpg)
-
-* 알파마요 58034bc0 (상가 거리, 맑음), 10초
-
-![](../res_wjdaksry/1130/drive_58034bc0_front_waymo_ours_difixplus.mp4)
-
-![](../res_wjdaksry/1130/drive_adi_alley_waymo_ours_difixplus_f099.jpg)
-
-* ADI 골목 (다른 데이터셋), 6.6초
-
-![](../res_wjdaksry/1130/drive_adi_alley_waymo_ours_difixplus.mp4)
+* 각 열 위부터 Ground Truth / Waymo 공개 가중치 / finetuning (ours) / finetuning + Difix3D+. 알파마요 10초, ADI 6.6초 정지 화면. 사진을 누르면 원본 크기
 
 ### 남은 한계
 

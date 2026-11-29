@@ -214,9 +214,13 @@ https://github.com/user-attachments/assets/e691cdae-7a02-47f3-8497-39bf38e80ca3
 
 ![](../../res_wjdaksry/1130/drive_33a03a15_front_waymo_ours_difixplus.mp4)
 
+https://github.com/user-attachments/assets/8ceb64c7-3aa0-4008-9357-b8cfa31cc8e7
+
 * 정면. Waymo 는 보닛 자리가 회색 얼룩으로 노면에 남고 왼쪽 차들이 사라짐. ours 는 차선·가로수·표지판이 또렷함
 
 ![](../../res_wjdaksry/1130/drive_33a03a15_left_waymo_ours_difixplus.mp4)
+
+https://github.com/user-attachments/assets/c615a67d-7051-48d3-b3dc-af90a80e5769
 
 * 왼쪽 카메라. 지나가는 검은 승용차가 ours 에서 반투명하게 번짐
 
@@ -224,9 +228,13 @@ https://github.com/user-attachments/assets/e691cdae-7a02-47f3-8497-39bf38e80ca3
 
 ![](../../res_wjdaksry/1130/drive_ae590fb9_front_waymo_ours_difixplus.mp4)
 
+https://github.com/user-attachments/assets/8d35ef49-1d1f-4ae7-a77d-485e03002e2f
+
 * 정면. 해 쪽 나무 그늘은 ours 도 뭉개짐
 
 ![](../../res_wjdaksry/1130/drive_ae590fb9_left_waymo_ours_difixplus.mp4)
+
+https://github.com/user-attachments/assets/f59e8da8-b148-493d-a329-26044304a944
 
 * 왼쪽 카메라. 화면 왼쪽 끝(차 뒤쪽 방향)이 흐림 — 측면·뒤쪽 입력 사이 빈 각도
 
@@ -234,26 +242,35 @@ https://github.com/user-attachments/assets/e691cdae-7a02-47f3-8497-39bf38e80ca3
 
 ![](../../res_wjdaksry/1130/drive_058bf960_front_waymo_ours_difixplus.mp4)
 
+https://github.com/user-attachments/assets/e41560f7-0c25-4e0b-b8a7-b8fb703e3301
+
 * 정면. 11/28 장면별 3DGS 와 STORM 비교에 쓴 장면
 
 ### 5.4 알파마요 58034bc0 (상가 거리, 맑음)
 
-![](../../res_wjdaksry/1130/drive_58034bc0_front_waymo_ours_difixplus_f100.jpg)
-
-* 정면 10초 정지 화면. Waymo 는 신호등이 위로 길게 번지고 보닛이 노면에 남음. ours 는 신호등 위치가 맞지만 오른쪽에서 달려오는 흰 차가 번짐
+* 정면. Waymo 는 신호등이 위로 길게 번지고 보닛이 노면에 남음. ours 는 신호등 위치가 맞지만 오른쪽에서 달려오는 흰 차가 번짐
 
 ![](../../res_wjdaksry/1130/drive_58034bc0_front_waymo_ours_difixplus.mp4)
+
+https://github.com/user-attachments/assets/38d73b27-9458-42fb-aed9-de15f88283e4
 
 ### 5.5 ADI 골목 (다른 데이터셋)
 
 ![](../../res_wjdaksry/1130/drive_adi_alley_waymo_ours_difixplus.mp4)
 
+https://github.com/user-attachments/assets/37f1e577-3564-4007-b396-8f7de5c5a416
+
 * 정면 90°, 15 fps. ours 는 건물 사이 하늘이 파랗게 비고 노면 표시가 조금 더 또렷함. 가까운 화물차와 오른쪽 건물은 두 모델 모두 번짐
 * Difix3D+ 는 오른쪽 건물 창문 무늬를 새로 그려 넣음 — 실제 사진과 다른 질감 (점수 +0.05 dB)
 
-![](../../res_wjdaksry/1130/drive_adi_alley_waymo_ours_difixplus_f099.jpg)
+### 정지 화면 모음
 
-* ADI 골목 6.6초 정지 화면
+<table>
+<tr><th><sub>알파마요 33a03a15 정면</sub></th><th><sub>알파마요 33a03a15 왼쪽</sub></th><th><sub>알파마요 ae590fb9 정면</sub></th><th><sub>알파마요 ae590fb9 왼쪽</sub></th><th><sub>알파마요 058 정면</sub></th><th><sub>알파마요 58034bc0 정면</sub></th><th><sub>ADI 골목 정면</sub></th></tr>
+<tr><td><a href="../../res_wjdaksry/1130/drive_33a03a15_front_waymo_ours_difixplus_f100.jpg"><img src="../../res_wjdaksry/1130/drive_33a03a15_front_waymo_ours_difixplus_f100.jpg" width="120"/></a></td><td><a href="../../res_wjdaksry/1130/drive_33a03a15_left_waymo_ours_difixplus_f100.jpg"><img src="../../res_wjdaksry/1130/drive_33a03a15_left_waymo_ours_difixplus_f100.jpg" width="120"/></a></td><td><a href="../../res_wjdaksry/1130/drive_ae590fb9_front_waymo_ours_difixplus_f100.jpg"><img src="../../res_wjdaksry/1130/drive_ae590fb9_front_waymo_ours_difixplus_f100.jpg" width="120"/></a></td><td><a href="../../res_wjdaksry/1130/drive_ae590fb9_left_waymo_ours_difixplus_f100.jpg"><img src="../../res_wjdaksry/1130/drive_ae590fb9_left_waymo_ours_difixplus_f100.jpg" width="120"/></a></td><td><a href="../../res_wjdaksry/1130/drive_058bf960_front_waymo_ours_difixplus_f100.jpg"><img src="../../res_wjdaksry/1130/drive_058bf960_front_waymo_ours_difixplus_f100.jpg" width="120"/></a></td><td><a href="../../res_wjdaksry/1130/drive_58034bc0_front_waymo_ours_difixplus_f100.jpg"><img src="../../res_wjdaksry/1130/drive_58034bc0_front_waymo_ours_difixplus_f100.jpg" width="120"/></a></td><td><a href="../../res_wjdaksry/1130/drive_adi_alley_waymo_ours_difixplus_f099.jpg"><img src="../../res_wjdaksry/1130/drive_adi_alley_waymo_ours_difixplus_f099.jpg" width="120"/></a></td></tr>
+</table>
+
+* 각 열 위부터 Ground Truth / Waymo 공개 가중치 / finetuning (ours) / finetuning + Difix3D+. 알파마요 10초, ADI 6.6초. 사진을 누르면 원본 크기
 
 ### 5.6 Difix3D+ 는 사진처럼 보이지만 내용이 틀릴 수 있음
 
