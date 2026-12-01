@@ -270,14 +270,18 @@ https://github.com/user-attachments/assets/29d70819-0372-4b89-92cc-0f870d2b0d3e
 
 **STORM latent 는 장면 복원(기하·색·속도)용 — Alpamayo latent 는 semantic(의미론적 정보)**
 
-> 이걸 artifixer의 토큰 임베딩 부분에 넣으면 좋지않을까? 라는 생각
+> 알파마요의 latent를 STORM의 토큰 임베딩 부분에 넣으면 좋지않을까? 라는 생각
 
 
-| 선택지 | 내용 | 필요한 것 |
-|---|---|---|
-| A. 기존 STORM 학습 | STORM 은 맵만 만들고, Alpamayo 는 렌더된 사진을 입력으로 받음 (지금 방식) | 없음 |
-| B. 알파마요 latent도 포함한 학습 | 같은 2초 구간의 두 latent reference mixing layer처럼 self attention에 들어가도록 | 같은 구간의 쌍 데이터, 별도 학습 |
+| 선택지 | 내용 | 필요한 것 | 예상 STORM 추론시간(window당) |
+|---|---|---|---|
+| A. 기존 STORM 학습 | STORM 은 맵만 만들고, Alpamayo 는 렌더된 사진을 입력으로 받음 (지금 방식) | 없음 | **74 ms** (실측) |
+| B. 알파마요 latent도 포함한 학습 | 같은 2초 구간의 두 latent reference mixing layer처럼 self attention에 들어가도록 | 같은 구간의 쌍 데이터, 별도 학습 | ≈ 260 ms (STORM ≈ 110 + 알파마요 encoder 150) |
+| C. 알파마요 Latent - ArtiFixer식 별도 cross-attention 층 추가 | ViT 층마다 STORM 토큰이 알파마요 토큰을 보는 경로를 추가하고, 출력은 0에서 시작 → 학습 시작 시점에 지금 STORM 과 똑같음 | 같은 구간의 쌍 데이터, 추가한 경로 학습 | ≈ 245 ms (STORM ≈ 95 + 알파마요 encoder 150) |
 
+<sub>RTX 4090 기준. B·C 는 연산량 비율로 추정 — B 는 토큰 12,022 → 15,258 로 STORM 연산 약 1.5배, C 는 cross-attention 추가로 약 1.25배. 150 ms 는 재원 측 수치 (encoder 만의 시간인지 확인 필요). 20초 주행 맵 하나(window 10개)로는 A 20.1 s → B·C 약 21.8~22.0 s.</sub>
+
+> 아이디어: ArtiFixer 가 참조 사진을 토큰으로 바꿔 attention 에 섞듯(3절), Alpamayo latent 를 STORM attention 에 토큰으로 섞음
 
 
 ### 4.1 근거 — DrivingForward(STORM 계열)에서 차량 위치 오차 24% 감소 (재원학생)
@@ -290,20 +294,5 @@ https://github.com/user-attachments/assets/29d70819-0372-4b89-92cc-0f870d2b0d3e
 
 **LiDAR 깊이 학습만으로 안 채워지는 부분을 latent 가 채움 → STORM 에도 적용 가능한지가 질문**
 
-* 두 모델 모두 사진을 한 번 통과시켜 화소마다 Gaussian 을 내는 구조 — 옮겨 볼 근거가 있음
+* 두 모델 모두 사진을 한 번 통과시켜 화소마다 Gaussian 을 내는 구조
 * 24% 는 재원 학생 실험 수치. 우리 쪽에서는 재현하지 않음
-
-### 4.2 학습 방향
-
-> 아이디어: ArtiFixer 가 참조 사진을 토큰으로 바꿔 attention 에 섞듯(3절), Alpamayo latent 를 STORM attention 에 토큰으로 섞음
-
-| 선택지 | 내용 | 필요한 것 |
-|---|---|---|
-| A. 기존 STORM 학습 | 사진만으로 학습. 데이터만 늘려 full fine-tune (1.3절) | 추가 없음 |
-| B. Alpamayo latent 를 넣은 STORM 학습 | 같은 2초 구간의 Alpamayo latent 를 STORM 토큰 옆에 붙여 self-attention 에 같이 넣음 | 학습 clip 마다 같은 구간 Alpamayo latent 추출, 2048 → 768 투영층, STORM 재학습 |
-
-* STORM 은 이미 영상 토큰 12,000개 옆에 motion 16·노출 5·sky 1 토큰을 붙여 같은 self-attention 에 넣음 — Alpamayo 토큰을 붙일 자리가 구조에 있음
-* B 의 비용: 토큰 12,022 → 약 15,258 로 self-attention 계산 약 1.6배 (추정). 맵을 만들 때도 window 마다 Alpamayo encoder 를 같이 돌려야 함
-
-
-* **판단 필요**: 학습 방향 기존 따라갈 것인지, Artifixer의 구조에 맞춰서 새로운 시도 해볼 것인지?
