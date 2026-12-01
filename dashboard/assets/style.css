@@ -459,3 +459,19 @@ a.day:hover { transform: translateY(-3px); border-color: var(--accent); box-shad
 .doc-search:focus { outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); border-color: var(--accent); }
 .timeline li.month { display: block; padding: 18px 0 4px 106px; font-size: 12.5px; letter-spacing: .08em; color: var(--muted); font-weight: 650; }
 .timeline li.month::after { display: none; }
+
+/* recap navigation: ‹ [current] › */
+.recap-tabs { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: nowrap; }
+.rc-nav {
+  flex: none; width: 42px; height: 42px; border-radius: 50%; font: inherit; font-size: 22px; line-height: 1; cursor: pointer;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); transition: border-color .2s, color .2s, background .2s;
+}
+.rc-nav:hover:not(:disabled) { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.rc-nav:disabled { opacity: .3; cursor: default; }
+.rc-now {
+  min-width: 0; flex: 0 1 460px; text-align: center; border: 1px solid var(--accent); border-radius: 12px; padding: 8px 18px; background: var(--bg);
+  display: grid; gap: 1px;
+}
+.rc-now b { font-size: 16px; color: var(--accent); }
+.rc-now span { font-size: 13.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-now i { font-style: normal; font-size: 11.5px; color: var(--muted); letter-spacing: .04em; }

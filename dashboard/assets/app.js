@@ -241,12 +241,17 @@
     $('#by-stage').textContent = M.stage;
     week($('[data-week]', app), null);
 
-    /* recap: the latest reports' own summaries */
-    const rdocs = G.docs.slice(0, 6), tabs = $('#recap-tabs'), card = $('#recap-card');
-    const showRecap = i => { $$('button', tabs).forEach(b => b.classList.toggle('on', +b.dataset.i === i)); card.innerHTML = recapHtml(rdocs[i], false); fixRepo(card); };
-    tabs.innerHTML = rdocs.map((x, i) => `<button data-i="${i}"><b>${md(x.date)}</b>${esc(x.title.split(':')[0])}</button>`).join('');
-    $$('button', tabs).forEach(b => b.addEventListener('click', () => showRecap(+b.dataset.i)));
-    if (rdocs.length) showRecap(0);
+    /* recap: the latest five reports' own summaries, one at a time (index 0 = newest) */
+    const rdocs = G.docs.slice(0, 5), nav = $('#recap-tabs'), card = $('#recap-card'); let ri = 0;
+    const showRecap = () => {
+      const x = rdocs[ri];
+      nav.innerHTML = `<button class="rc-nav" data-step="1" ${ri >= rdocs.length - 1 ? 'disabled' : ''} aria-label="더 이전 미팅">‹</button>
+        <div class="rc-now"><b>${md(x.date)}</b><span>${esc(x.title.split(':')[0])}</span><i>${ri === 0 ? '가장 최근' : `${ri}번 전`} · ${ri + 1} / ${rdocs.length}</i></div>
+        <button class="rc-nav" data-step="-1" ${ri <= 0 ? 'disabled' : ''} aria-label="더 최근 미팅">›</button>`;
+      $$('.rc-nav', nav).forEach(b => b.addEventListener('click', () => { ri = Math.min(rdocs.length - 1, Math.max(0, ri + +b.dataset.step)); showRecap(); }));
+      card.innerHTML = recapHtml(x, false); fixRepo(card);
+    };
+    if (rdocs.length) showRecap();
 
     /* teaser video: caption layer follows playback, the file itself carries no text */
     const tv = $('#teaser-video'), tag = $('#teaser-tag'), tg = $('#teaser-toggle');
