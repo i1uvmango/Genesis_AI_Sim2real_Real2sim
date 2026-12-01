@@ -26,6 +26,39 @@ LINK = re.compile(r'(!?\[[^\]]*\]\()(<[^>]+>|[^)\s]+)((?:\s+"[^"]*")?\))')
 ATTR = re.compile(r'''((?:src|href)=["'])([^"']+)(["'])''')
 
 
+LABELS = {'결과': 'result', '미해결': 'open', '판단 필요': 'decide'}
+
+
+def section(lines, pattern):
+    """lines of the first section whose heading matches pattern (up to the next heading of the same or higher level)."""
+    for i, l in enumerate(lines):
+        m = re.match(r'^(#{2,4})\s+(.*)', l)
+        if m and re.search(pattern, m[2], re.I):
+            lv = len(m[1]); j = next((k for k in range(i + 1, len(lines)) if re.match(r'^#{1,%d}\s' % lv, lines[k])), len(lines))
+            return lines[i + 1:j]
+    return []
+
+
+def recap(lines):
+    """the report's own summary block: bullets under 결과 / 미해결 / 판단 필요, plus the next step list the author wrote."""
+    out = dict(result=[], open=[], decide=[], next=[], raw='')
+    sec = section(lines, r'^요약'); cur = None
+    for l in sec:
+        t = l.strip(); m = re.match(r'^\*\*(결과|미해결|판단 필요)\*\*\s*[:：]?\s*(.*)', t)
+        if m:
+            cur = LABELS[m[1]]
+            if m[2]: out[cur].append(m[2])
+            continue
+        b = re.match(r'^[-*]\s+(.*)', t)
+        if b and cur: out[cur].append(b[1])
+    if not (out['result'] or out['open'] or out['decide']):
+        out['raw'] = '\n'.join(sec).strip()[:2500]              # summary written as a table or prose: keep it as markdown
+    for l in section(lines, r'^next\s*step'):
+        b = re.match(r'^(?:[-*]|\d+[.)])\s+(.*)', l.strip())
+        if b: out['next'].append(b[1])
+    return out
+
+
 def rewrite(target, doc_dir):
     t = target.strip('<>')
     if re.match(r'^(?:[a-z]+:|#|//)', t, re.I):
@@ -53,7 +86,7 @@ for p in sorted(DOCS.rglob('*.md')):
     body = LINK.sub(lambda mm: mm[1] + rewrite(mm[2], doc_dir) + mm[3], body)
     body = ATTR.sub(lambda mm: mm[1] + rewrite(mm[2], doc_dir) + mm[3], body)
     docs.append(dict(date=d.isoformat(), title=title, summary=summary, kind='tech' if '/tech/' in rel else 'report',
-                     path=rel, url=f'https://github.com/{REPO}/blob/{BRANCH}/' + quote(rel), md=body))
+                     path=rel, url=f'https://github.com/{REPO}/blob/{BRANCH}/' + quote(rel), md=body, recap=recap(body.splitlines())))
 docs.sort(key=lambda u: (u['date'], u['path']), reverse=True)
 
 log = subprocess.run(['git', '-C', str(ROOT), 'log', f'--since={ACTIVITY_SINCE.isoformat()}', '--format=%ad', '--date=short'],

@@ -120,6 +120,26 @@
   /* ---------- markdown ---------- */
   const assetUrl = p => (LOCAL ? '../' : RAW) + p;
   const isMedia = p => /\.(png|jpe?g|gif|webp|svg|mp4|webm|mov)$/i.test(p.split('#')[0]);
+  const fixRepo = box => $$('[src^="@repo/"], [href^="@repo/"]', box).forEach(el => {
+    const attr = el.hasAttribute('src') ? 'src' : 'href';
+    const p = el.getAttribute(attr).slice(6), path = decodeURIComponent(p.split('#')[0]);
+    if (attr === 'href' && /\.md$/i.test(path) && byPath[path]) { el.setAttribute('href', `#/d/${byPath[path].date}`); return; }
+    el.setAttribute(attr, isMedia(p) || LOCAL ? assetUrl(p) : BLOB + p);
+    if (attr === 'href') el.target = '_blank';
+  });
+  const tilde = t => t.replace(/(^|[^~\\])~(?!~)/g, '$1\\~');
+  const inline = t => (window.marked ? marked.parseInline(tilde(t), { gfm: true }) : esc(t));
+  /* recap of one report: its own summary block (결과 / 미해결 / 판단 필요) and the next steps the author wrote */
+  const recapHtml = (doc, compact) => {
+    const r = doc.recap || {}, col = (cls, title, items) => items && items.length
+      ? `<div class="now-col ${cls}"><h4>${title}</h4><ul>${items.map(i => `<li>${inline(i)}</li>`).join('')}</ul></div>` : '';
+    const cols = (compact ? '' : col('doing', '결과', r.result)) + col('open', '미해결', r.open) + col('decide', '판단 필요', r.decide) + col('next', 'Next step', r.next);
+    const raw = !cols && r.raw && window.marked ? `<div class="md-body recap-raw">${marked.parse(tilde(r.raw), { gfm: true })}</div>` : '';
+    return `<div class="recap-head"><span class="recap-date">${md(doc.date)}</span><a class="recap-title" href="#/d/${doc.date}">${esc(doc.title)}</a></div>
+      ${doc.summary ? `<p class="recap-sum">${inline(doc.summary)}</p>` : ''}
+      ${cols ? `<div class="now recap-cols">${cols}</div>` : raw || '<p class="small">이 보고서에는 요약 블록이 없음.</p>'}
+      <a class="recap-more" href="#/d/${doc.date}">전체 문서 보기</a>`;
+  };
   const renderMd = (text, prefix) => {
     const box = document.createElement('div');
     box.className = 'md-body';
@@ -127,13 +147,7 @@
     const safe = text.split(/(```[\s\S]*?```)/).map((part, i) => i % 2 ? part
       : part.split(/(`[^`\n]*`)/).map((q, j) => j % 2 ? q : q.replace(/(^|[^~\\])~(?!~)/g, '$1\\~')).join('')).join('');
     box.innerHTML = window.marked ? marked.parse(safe, { gfm: true }) : `<pre>${esc(text)}</pre>`;
-    $$('[src^="@repo/"], [href^="@repo/"]', box).forEach(el => {
-      const attr = el.hasAttribute('src') ? 'src' : 'href';
-      const p = el.getAttribute(attr).slice(6), path = decodeURIComponent(p.split('#')[0]);
-      if (attr === 'href' && /\.md$/i.test(path) && byPath[path]) { el.setAttribute('href', `#/d/${byPath[path].date}`); return; }
-      el.setAttribute(attr, isMedia(p) || LOCAL ? assetUrl(p) : BLOB + p);
-      if (attr === 'href') el.target = '_blank';
-    });
+    fixRepo(box);
     $$('img', box).forEach(img => {
       if (/\.(mp4|webm|mov)(\?|$)/i.test(img.getAttribute('src') || '')) {
         const v = document.createElement('video');
@@ -191,6 +205,11 @@
         ${newer ? `<a href="#/d/${newer}" class="pg new"><span>다음 기록</span>${md(newer)}</a>` : '<span></span>'}
       </div></nav>`;
     week($('[data-week]', app), d);
+    if (older) {
+      const box = document.createElement('details'); box.className = 'l-body prev-recap';
+      box.innerHTML = `<summary><b>지난 기록 Recap</b> ${md(older)}, 문서 ${byDate[older].length}개</summary>` + byDate[older].map(x => `<div class="recap-card">${recapHtml(x, true)}</div>`).join('');
+      fixRepo(box); $('#docs').appendChild(box);
+    }
     const toc = [];
     list.forEach((doc, k) => {
       const art = document.createElement('article');
@@ -221,6 +240,13 @@
     $('#by-updated').textContent = M.updated;
     $('#by-stage').textContent = M.stage;
     week($('[data-week]', app), null);
+
+    /* recap: the latest reports' own summaries */
+    const rdocs = G.docs.slice(0, 6), tabs = $('#recap-tabs'), card = $('#recap-card');
+    const showRecap = i => { $$('button', tabs).forEach(b => b.classList.toggle('on', +b.dataset.i === i)); card.innerHTML = recapHtml(rdocs[i], false); fixRepo(card); };
+    tabs.innerHTML = rdocs.map((x, i) => `<button data-i="${i}"><b>${md(x.date)}</b>${esc(x.title.split(':')[0])}</button>`).join('');
+    $$('button', tabs).forEach(b => b.addEventListener('click', () => showRecap(+b.dataset.i)));
+    if (rdocs.length) showRecap(0);
 
     /* teaser video: caption layer follows playback, the file itself carries no text */
     const tv = $('#teaser-video'), tag = $('#teaser-tag'), tg = $('#teaser-toggle');
@@ -382,10 +408,21 @@
     $('#timing').innerHTML = '<thead><tr><th>단계</th><th>단위</th><th>시간 (RTX 4090 실측)</th><th>비고</th></tr></thead><tbody>' +
       S.timing.map(t => `<tr><td>${esc(t.step)}</td><td>${esc(t.unit)}</td><td class="num">${esc(t.value)}</td><td>${esc(t.note)}</td></tr>`).join('') + '</tbody>';
 
-    /* recent timeline */
-    $('#timeline').innerHTML = dates.slice(0, 8).map(d => byDate[d].map(u => `
-      <li class="${u.kind}"><div class="d">${md(d)}</div>
-        <div><div class="t"><a href="#/d/${d}">${esc(u.title)}</a></div>${u.summary ? `<div class="s">${esc(u.summary)}</div>` : ''}</div></li>`).join('')).join('');
+    /* archive: every dated report, newest first, with search */
+    const SHOWN = 10, tl = $('#timeline'), more = $('#more'), q = $('#doc-search');
+    let all = false;
+    const drawTl = () => {
+      const k = q.value.trim().toLowerCase();
+      const hit = G.docs.filter(u => !k || (u.title + ' ' + u.summary).toLowerCase().includes(k));
+      const list = k || all ? hit : hit.slice(0, SHOWN); let month = '';
+      tl.innerHTML = list.map(u => {
+        const mo = u.date.slice(0, 7), head = mo !== month ? `<li class="month">${mo.slice(0, 4)}년 ${+mo.slice(5)}월</li>` : ''; month = mo;
+        return head + `<li class="${u.kind}"><div class="d">${md(u.date)}</div>
+          <div><div class="t"><a href="#/d/${u.date}">${esc(u.title)}</a></div>${u.summary ? `<div class="s">${esc(u.summary)}</div>` : ''}</div></li>`;
+      }).join('') || '<li class="month">찾는 기록이 없음</li>';
+      more.hidden = !!k || all || hit.length <= SHOWN; more.textContent = `이전 기록 ${hit.length - SHOWN}개 더 보기`;
+    };
+    q.addEventListener('input', drawTl); more.addEventListener('click', () => { all = true; drawTl(); }); drawTl();
 
     $('#gloss').innerHTML = S.glossary.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
     $('#refs').innerHTML = S.references.map(([t, v]) => `<li>${esc(t)}. ${esc(v)}</li>`).join('');

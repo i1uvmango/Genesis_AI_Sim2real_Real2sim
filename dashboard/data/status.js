@@ -14,9 +14,10 @@ window.STATUS = {
   teaser: [
     { t: 0.0, label: 'Drive', note: '샌프란시스코 도심, 맑음' },
     { t: 3.0, label: 'Drive', note: '맵 전환: 상가 교차로, 맑음' },
-    { t: 6.0, label: 'Drive', note: '날씨 전환: 가로수 길, 흐림' },
-    { t: 8.1, label: 'Reality View', note: '차 위 7 m로 올라가 내려다봄' },
-    { t: 10.4, label: 'Reality View', note: '맵 전환: 샌프란시스코 도심, 시점 회전' }
+    { t: 4.0, label: 'Drive', note: '하늘 전환: 맑음에서 노을로' },
+    { t: 7.0, label: 'Drive', note: '맵과 날씨 전환: 가로수 길, 흐림' },
+    { t: 9.1, label: 'Reality View', note: '차 위 7 m로 올라가 내려다봄' },
+    { t: 11.4, label: 'Reality View', note: '맵 전환: 샌프란시스코 도심, 시점 회전' }
   ],
 
   stats: [

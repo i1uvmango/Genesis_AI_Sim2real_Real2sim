@@ -61,12 +61,19 @@
 
     <figure class="l-page teaser-video">
       <div class="hero-wrap">
-        <video id="teaser-video" src="media/teaser.mp4" poster="media/teaser_poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
+        <video id="teaser-video" src="media/teaser.mp4" poster="media/teaser_poster.jpg" width="1280" height="480" autoplay muted loop playsinline preload="metadata"></video>
         <span class="vid-tag" id="teaser-tag" aria-live="off"></span>
         <button class="vid-toggle" id="teaser-toggle" aria-label="영상 일시정지">일시정지</button>
       </div>
-      <figcaption>같은 차량이 주행하는 동안 <b>맵</b>(샌프란시스코 도심, 상가 교차로, 가로수 길), <b>날씨</b>(맑음, 흐림), <b>시점</b>(차 뒤 추종, 차 위에서 내려다보는 reality view)이 바뀜. 14.4 s. 배경은 STORM 맵 렌더를 프레임마다 Difix3D+로 보정했고, 차량은 실제 주행 궤적 위에 합성함</figcaption>
+      <figcaption>같은 차량이 주행하는 동안 <b>맵</b>(샌프란시스코 도심, 상가 교차로, 가로수 길), <b>하늘과 날씨</b>(맑음, 노을, 흐림), <b>시점</b>(차 뒤 추종, 차 위에서 내려다보는 reality view)이 바뀜. 15.4 s. 배경은 STORM 맵 렌더를 ArtiFixer로 영상 단위 보정했고, 노을은 그 위에 하늘 색과 조명을 다시 입힌 것임. 차량은 실제 주행 궤적을 따라 맵 노면에 바퀴를 맞춰 합성함</figcaption>
     </figure>
+
+    <section class="l-page" id="recap">
+      <h2 class="l-body-inner">지난 미팅 Recap</h2>
+      <p class="lead l-body-inner">최근 보고서의 요약을 그대로 가져온 것. 날짜를 눌러 그 전 미팅으로 넘어갈 수 있음.</p>
+      <div class="recap-tabs" id="recap-tabs"></div>
+      <div class="recap-card" id="recap-card"></div>
+    </section>
 
     <section class="l-body" id="why">
       <h2>Motivation</h2>
@@ -165,9 +172,11 @@
     </section>
 
     <section class="l-body" id="updates">
-      <h2>최근 기록</h2>
-      <p class="lead">제목을 누르면 그날의 기록 페이지가 열림.</p>
+      <h2>이전 기록</h2>
+      <p class="lead">날짜가 붙은 모든 보고서. 제목을 누르면 그날의 기록 페이지가 열림.</p>
+      <input class="doc-search" id="doc-search" type="search" placeholder="제목이나 요약에서 찾기" aria-label="기록 검색">
       <ol class="timeline" id="timeline"></ol>
+      <button class="more" id="more">이전 기록 더 보기</button>
     </section>
   </main>
 

@@ -1,0 +1,46 @@
+{
+ "fps": 20,
+ "frames": 308,
+ "seconds": 15.4,
+ "size": [
+  1280,
+  480
+ ],
+ "segments": [
+  {
+   "name": "a_sf_clear",
+   "clip": "058bf960",
+   "cam": "chase",
+   "sunset": null,
+   "t0": 0.0,
+   "t1": 3.6
+  },
+  {
+   "name": "b_shops_sunset",
+   "clip": "58034bc0",
+   "cam": "chase",
+   "sunset": [
+    0.22,
+    0.72
+   ],
+   "t0": 3.0,
+   "t1": 7.6
+  },
+  {
+   "name": "c_trees_overcast",
+   "clip": "33a03a15",
+   "cam": "rise",
+   "sunset": null,
+   "t0": 7.0,
+   "t1": 12.0
+  },
+  {
+   "name": "d_sf_reality",
+   "clip": "058bf960",
+   "cam": "orbit",
+   "sunset": null,
+   "t0": 11.4,
+   "t1": 15.4
+  }
+ ]
+}
