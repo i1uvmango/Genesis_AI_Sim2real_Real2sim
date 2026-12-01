@@ -402,7 +402,8 @@
     compare('#sw-ft', '#wipe-ft', [
       { label: 'Waymo 가중치', src: 'media/ft_waymo.jpg' },
       { label: 'ft229 (우리 fine-tune)', src: 'media/ft_ours.jpg' },
-      { label: 'ft229 + Difix3D+', src: 'media/ft_ours_difix.jpg' }
+      { label: 'ft229 + Difix3D+', src: 'media/ft_ours_difix.jpg' },
+      { label: 'ft456 + ArtiFixer', src: 'media/fx_artifixer.jpg' }
     ], 1);
     compare('#sw-fx', '#wipe-fx', [
       { label: 'STORM 원본', src: 'media/fx_storm.jpg' },
