@@ -10,6 +10,15 @@ window.STATUS = {
     stage: 'STORM 맵과 보정 모델 비교'
   },
 
+  // 티저 영상 위에 겹쳐 보이는 설명 (영상 파일에는 글씨 없음). t = 시작 시각(s)
+  teaser: [
+    { t: 0.0, label: 'Drive', note: '샌프란시스코 도심, 맑음' },
+    { t: 3.0, label: 'Drive', note: '맵 전환: 상가 교차로, 맑음' },
+    { t: 6.0, label: 'Drive', note: '날씨 전환: 가로수 길, 흐림' },
+    { t: 8.1, label: 'Reality View', note: '차 위 7 m로 올라가 내려다봄' },
+    { t: 10.4, label: 'Reality View', note: '맵 전환: 샌프란시스코 도심, 시점 회전' }
+  ],
+
   stats: [
     { value: '23.21', unit: 'dB', label: 'STORM 평가 PSNR', note: 'Waymo 가중치 18.83에서 시작' },
     { value: '20.1', unit: 's', label: '20초 주행 하나를 맵으로', note: 'RTX 4090 실측' },

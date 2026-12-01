@@ -222,6 +222,16 @@
     $('#by-stage').textContent = M.stage;
     week($('[data-week]', app), null);
 
+    /* teaser video: caption layer follows playback, the file itself carries no text */
+    const tv = $('#teaser-video'), tag = $('#teaser-tag'), tg = $('#teaser-toggle');
+    const cue = () => { const c = [...S.teaser].reverse().find(x => tv.currentTime >= x.t) || S.teaser[0];
+      tag.innerHTML = `<b>${esc(c.label)}</b>${esc(c.note)}`; };
+    tv.addEventListener('timeupdate', cue); cue();
+    tg.addEventListener('click', () => { if (tv.paused) tv.play(); else tv.pause(); });
+    const tgl = () => { tg.textContent = tv.paused ? '재생' : '일시정지'; tg.setAttribute('aria-label', tv.paused ? '영상 재생' : '영상 일시정지'); };
+    tv.addEventListener('play', tgl); tv.addEventListener('pause', tgl);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { tv.removeAttribute('autoplay'); tv.pause(); tgl(); }
+
     /* pipeline */
     const LABEL = { done: '완료', doing: '진행 중', next: '예정', decide: '판단 필요' };
     const P = S.pipeline;

@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Real Drive to Closed-Loop Scene</title>
 <meta name="description" content="실제 주행 기록을 3D 맵으로 만들고 폐루프로 시험하는 연구의 현황과 날짜별 기록">
+<meta property="og:title" content="Real Drive to Closed-Loop Scene">
+<meta property="og:description" content="실제 주행 기록을 몇 초 만에 3D 맵으로 만들고, 그 맵에서 주행 모델을 폐루프로 시험하는 연구 기록">
+<meta property="og:image" content="https://i1uvmango.github.io/Genesis_AI_Sim2real_Real2sim/media/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -46,8 +50,22 @@
 
   <main class="d-article grid">
     <figure class="hero l-page">
-      <img src="media/hero_top.jpg" alt="STORM 맵을 경로 위 300 m에서 내려다본 모습">
-      <figcaption>처음 보는 시내 거리 장면을 STORM으로 만든 맵. 경로 위 300 m에서 내려다본 시점이며, 입력 카메라는 이 위치를 지나간 적이 없음</figcaption>
+      <div class="hero-wrap">
+        <img src="media/teaser.webp" alt="STORM 맵 top view, 세 도시 장면에서 주행하는 Genesis 차량, 차 위에서 내려다본 reality view">
+        <div class="hero-tags" aria-hidden="true">
+          <span style="left:3%">World</span><span style="left:22%">Drive</span><span style="left:40%">Drive</span><span style="left:58%">Drive</span><span style="left:77%">Reality View</span>
+        </div>
+      </div>
+      <figcaption>왼쪽부터 <b>World</b>: 처음 보는 시내 거리를 STORM으로 만든 맵, 위 300 m 시점. <b>Drive</b>: 샌프란시스코 도심, 역광 주택가, 상가 교차로의 서로 다른 경로를 우리 Genesis 차량이 주행. <b>Reality View</b>: 흐린 날 가로수 길을 차 위 7 m에서 내려다본 시점. 배경은 STORM 맵 렌더에 Difix3D+ 보정, 차량은 실제 주행 궤적 위에 합성함</figcaption>
+    </figure>
+
+    <figure class="l-page teaser-video">
+      <div class="hero-wrap">
+        <video id="teaser-video" src="media/teaser.mp4" poster="media/teaser_poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
+        <span class="vid-tag" id="teaser-tag" aria-live="off"></span>
+        <button class="vid-toggle" id="teaser-toggle" aria-label="영상 일시정지">일시정지</button>
+      </div>
+      <figcaption>같은 차량이 주행하는 동안 <b>맵</b>(샌프란시스코 도심, 상가 교차로, 가로수 길), <b>날씨</b>(맑음, 흐림), <b>시점</b>(차 뒤 추종, 차 위에서 내려다보는 reality view)이 바뀜. 14.4 s. 배경은 STORM 맵 렌더를 프레임마다 Difix3D+로 보정했고, 차량은 실제 주행 궤적 위에 합성함</figcaption>
     </figure>
 
     <section class="l-body" id="why">
