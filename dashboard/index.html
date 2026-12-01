@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real Drive to Closed-Loop Scene</title>
+<meta name="description" content="실제 주행 기록을 3D 맵으로 만들고 폐루프로 시험하는 연구의 현황과 날짜별 기록">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<aside class="side" id="side" aria-label="사이드바">
+  <a class="brand" href="#/"><span>Research status</span><b id="brand-title"></b></a>
+  <div class="side-sec">
+    <div class="side-label" id="toc-label">이 페이지</div>
+    <nav class="toc" id="toc" aria-label="목차"></nav>
+  </div>
+  <div class="side-sec">
+    <div class="side-label">최근 기록</div>
+    <nav class="recent" id="recent" aria-label="최근 날짜"></nav>
+  </div>
+</aside>
+<button class="side-toggle" id="side-toggle" aria-label="목차 열기">목차</button>
+<button class="theme" id="theme" aria-label="화면 밝기 전환">◐</button>
+
+<div class="main" id="app"></div>
+
+<template id="tpl-home">
+  <header class="d-title grid">
+    <p class="kicker l-body">Research status</p>
+    <h1 class="l-body" id="title"></h1>
+    <p class="subtitle l-body" id="subtitle"></p>
+  </header>
+
+  <div class="byline grid">
+    <div class="l-page byline-row">
+      <div><h3>작성</h3><p id="by-author"></p></div>
+      <div><h3>소속</h3><p id="by-aff"></p></div>
+      <div><h3>최근 갱신</h3><p id="by-updated"></p></div>
+      <div><h3>지금 단계</h3><p id="by-stage"></p></div>
+    </div>
+  </div>
+
+  <section class="grid week-sec" id="week-home"><h2 class="l-page sr">이번 주 기록</h2><div class="l-page week" data-week></div></section>
+
+  <main class="d-article grid">
+    <figure class="hero l-page">
+      <img src="media/hero_top.jpg" alt="STORM 맵을 경로 위 300 m에서 내려다본 모습">
+      <figcaption>처음 보는 시내 거리 장면을 STORM으로 만든 맵. 경로 위 300 m에서 내려다본 시점이며, 입력 카메라는 이 위치를 지나간 적이 없음</figcaption>
+    </figure>
+
+    <section class="l-body" id="why">
+      <h2>Motivation</h2>
+      <p>주행 모델은 실제 도로에 나가기 전에 시뮬레이터에서 먼저 시험해야 함. 기록 영상을 다시 재생하는 방식(open loop)에서는 모델이 다른 판단을 해도 화면이 바뀌지 않음. 모델의 판단에 따라 다음 화면이 바뀌는 <b>폐루프 시험</b>을 하려면, 실제 주행 기록에서 어느 위치와 방향이든 다시 그릴 수 있는 3D 장면이 필요함.</p>
+      <p>그래서 이 연구의 목표는 세 가지임. 20초 주행 기록 하나를 <b>몇 초 안에</b> 3D 맵으로 만들고, 기록 경로를 벗어난 시점에서도 <b>실제처럼 보이게</b> 고치고, 그 맵에서 Alpamayo 주행 모델을 <b>폐루프로 주행</b>시키는 것임.</p>
+    </section>
+    <aside class="l-gutter note">장면마다 수만 번 최적화하던 기존 방식은 장면 하나에 1.76 h가 걸렸음. 이것을 신경망 한 번 통과(feed-forward)로 바꾸는 것이 지금 단계의 핵심임.</aside>
+
+    <section class="l-page" id="pipeline">
+      <h2 class="l-body-inner">Pipeline</h2>
+      <p class="lead l-body-inner">실제 주행 기록에서 폐루프 시험까지의 흐름. 단계를 누르면 지금 상태와 수치가 열림.</p>
+      <div class="pipe" id="pipe"></div>
+      <div class="node-detail pipe-detail" id="pipe-detail" aria-live="polite"></div>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <section class="l-page" id="roadmap">
+      <h2 class="l-body-inner">로드맵</h2>
+      <p class="lead l-body-inner">항목을 누르면 내용과 수치가 아래에 열림.</p>
+      <div class="legend-status">
+        <span><i class="s done"></i>완료</span><span><i class="s doing"></i>진행 중</span><span><i class="s next"></i>예정</span><span><i class="s decide"></i>판단 필요</span>
+      </div>
+      <div class="roadmap" id="roadmap-body"></div>
+      <div class="node-detail" id="node-detail" aria-live="polite"></div>
+    </section>
+
+    <section class="l-body" id="now">
+      <h2>지금</h2>
+      <div class="now" id="now-body"></div>
+    </section>
+
+    <section class="l-body" id="finetune">
+      <h2>STORM fine-tune 효과</h2>
+      <p>공개된 Waymo 가중치는 정면 카메라 3대로 학습되어, 맵에 필요한 측면과 뒤쪽 시점이 번짐. 알파마요 데이터로 카메라 5대 fine-tune을 세 번 했고, 평가 PSNR<sup class="fn" data-fn="평가 clip 6개, 카메라 5대에서 렌즈 안, 자기 차 아님, 하늘 아님 화소만 채점함. 해상도 240×160.">1</sup>이 18.83에서 23.21로 오름.</p>
+    </section>
+
+    <figure class="l-body chart-fig">
+      <div class="chart" id="chart-eval"></div>
+      <figcaption><b>그림 1.</b> fine-tune 단계별 평가 PSNR. 점에 마우스를 올리면 학습 clip 수와 학습 시간이 보임. 세 번 모두 Waymo 가중치에서 새로 시작함</figcaption>
+    </figure>
+
+    <figure class="l-page compare-fig">
+      <div class="switch" role="tablist" id="sw-ft"></div>
+      <div class="wipe" id="wipe-ft">
+        <img class="base" src="media/ft_gt.jpg" alt="실제 사진">
+        <div class="top"><img src="media/ft_ours.jpg" alt="비교 대상 렌더"></div>
+        <div class="handle"><span></span></div>
+        <span class="tag tag-l">실제 사진</span><span class="tag tag-r" id="wipe-ft-tag"></span>
+      </div>
+      <figcaption><b>그림 2.</b> 학습에 쓰지 않은 시내 거리 장면, 기록 경로 정면 10초. 위 버튼으로 모델을 바꾸고, 화면을 좌우로 끌면 실제 사진과 비교됨</figcaption>
+    </figure>
+
+    <section class="l-body" id="unseen">
+      <h2>처음 보는 장면</h2>
+      <p>학습에 쓰지 않은 알파마요 장면 4개와 다른 데이터셋(ADI 골목)에서 주행 PSNR을 비교함. 일곱 경우 모두 fine-tune 모델이 Waymo 가중치보다 1.9 dB에서 4.2 dB 높음.</p>
+    </section>
+
+    <figure class="l-body chart-fig">
+      <div class="chart-legend" id="legend-unseen"></div>
+      <div class="chart" id="chart-unseen"></div>
+      <figcaption><b>그림 3.</b> 장면별 주행 PSNR. 한 줄이 한 장면이고 점이 방법임. 빈 자리는 같은 조건으로 재지 않은 값</figcaption>
+    </figure>
+
+    <section class="l-body" id="map">
+      <h2>맵을 다른 시점에서</h2>
+      <p>2초 구간들을 합친 맵은 입력에 없던 시점에서도 도로와 차선이 3D로 섬. 아래는 같은 맵을 정면 카메라 위치와, 그 뒤 8 m 위 4 m의 추종 시점에서 렌더한 것임.</p>
+    </section>
+
+    <figure class="l-page pair-fig">
+      <div class="pair">
+        <div><img src="media/map_front.jpg" alt="맵 정면 렌더"><span class="cap">정면 카메라 위치</span></div>
+        <div><img src="media/map_chase.jpg" alt="맵 추종 시점 렌더"><span class="cap">뒤 8 m, 위 4 m 추종 시점</span></div>
+      </div>
+      <figcaption><b>그림 4.</b> 같은 맵, 두 시점. 맵 PSNR 20.31, 맵을 만드는 데 20.1 s (RTX 4090 실측)</figcaption>
+    </figure>
+
+    <section class="l-body" id="fixer">
+      <h2>보정 모델 비교</h2>
+      <p>STORM 렌더의 번짐을 고치는 두 모델을 비교함. Difix3D+는 사진을 한 장씩, ArtiFixer는 영상을 덩어리 단위로 고침. 처음 보는 6장면에서 Difix3D+는 기록 경로에서 +0.44 dB, ArtiFixer는 입력에 없던 방향에서 +1.81 dB를 올림.</p>
+    </section>
+
+    <figure class="l-page compare-fig">
+      <div class="switch" role="tablist" id="sw-fx"></div>
+      <div class="wipe" id="wipe-fx">
+        <img class="base" src="media/ft_gt.jpg" alt="실제 사진">
+        <div class="top"><img src="media/fx_storm.jpg" alt="비교 대상 렌더"></div>
+        <div class="handle"><span></span></div>
+        <span class="tag tag-l">실제 사진</span><span class="tag tag-r" id="wipe-fx-tag"></span>
+      </div>
+      <figcaption><b>그림 5.</b> 같은 장면, 같은 프레임. STORM 원본, Difix3D+, ArtiFixer를 실제 사진과 비교함</figcaption>
+    </figure>
+
+    <section class="l-body">
+      <table class="d-table" id="timing"></table>
+      <p class="small">ArtiFixer의 112 ms는 덩어리 전체 시간을 프레임 수로 나눈 평균임<sup class="fn" data-fn="ArtiFixer는 약 28프레임이 모여야 계산을 시작해서, 첫 결과는 약 3 s 뒤에 28장이 한꺼번에 나옴. 폐루프에서는 한 장씩 바로 나오는 Difix3D+가 맞고, ArtiFixer는 맵을 미리 고쳐 두는 용도로 씀.">2</sup>. 한 장이 나오기까지의 시간은 Difix3D+가 훨씬 짧음.</p>
+    </section>
+
+    <section class="l-body" id="updates">
+      <h2>최근 기록</h2>
+      <p class="lead">제목을 누르면 그날의 기록 페이지가 열림.</p>
+      <ol class="timeline" id="timeline"></ol>
+    </section>
+  </main>
+
+  <footer class="appendix grid">
+    <div class="l-body">
+      <h3>용어</h3>
+      <dl class="gloss" id="gloss"></dl>
+      <h3>참고 문헌</h3>
+      <ol class="refs" id="refs"></ol>
+      <h3>이 페이지를 갱신하는 방법</h3>
+      <p>숫자와 상태는 data 폴더의 status.js 한 파일에 있음. 날짜별 기록은 보고서에서 자동으로 만들어짐. 보고서를 추가한 뒤 tools 폴더의 build_data.py를 실행하면 반영됨.</p>
+      <h3>그림 사용</h3>
+      <p>그림에는 글씨를 넣지 않았고 설명은 캡션에만 있음. media 폴더의 이미지를 그대로 가져다 쓸 수 있음.</p>
+      <p class="small" id="built"></p>
+    </div>
+  </footer>
+</template>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="data/status.js"></script>
+<script src="data/generated.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

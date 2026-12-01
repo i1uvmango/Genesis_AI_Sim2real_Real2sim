@@ -1,0 +1,158 @@
+// 손으로 고치는 연구 현황 데이터. 새 결과가 나오면 이 파일의 숫자와 상태만 바꾸면 페이지가 따라 바뀜.
+// status 값: done(완료), doing(진행 중), next(예정), decide(판단 필요)
+window.STATUS = {
+  meta: {
+    title: 'Real Drive to Closed-Loop Scene',
+    subtitle: '실제 주행 기록 20초를 몇 초 만에 3D 맵으로 만들고, 그 맵에서 주행 모델을 폐루프로 시험하기 위한 연구 기록',
+    author: '정만교',
+    affiliation: 'DIGLAB',
+    updated: '2026-12-01',
+    stage: 'STORM 맵과 보정 모델 비교'
+  },
+
+  stats: [
+    { value: '23.21', unit: 'dB', label: 'STORM 평가 PSNR', note: 'Waymo 가중치 18.83에서 시작' },
+    { value: '20.1', unit: 's', label: '20초 주행 하나를 맵으로', note: 'RTX 4090 실측' },
+    { value: '456', unit: 'clip', label: '알파마요 학습 데이터', note: '날씨 검수 후 사용' },
+    { value: '+1.81', unit: 'dB', label: 'ArtiFixer, 입력에 없던 방향', note: '처음 보는 장면 6개 평균' }
+  ],
+
+  // Pipeline 그림. loop: true 인 단계는 폐루프로 다시 렌더 단계로 돌아감
+  pipeline: [
+    { id: 'log', name: '실제 주행 기록', sub: '카메라 5대, 20초', metric: '알파마요 clip', status: 'done',
+      detail: 'NVIDIA PhysicalAI-AV(알파마요) 20초 clip. 카메라 5대 사진, LiDAR, 동적 객체 3D box가 함께 있음.' },
+    { id: 'storm', name: 'STORM', sub: '2초 구간, feed-forward', metric: '구간당 74 ms', status: 'done',
+      detail: '2초 구간 사진 20장을 한 번 통과시켜 화소마다 Gaussian과 속도를 냄. 알파마요 456 clip으로 fine-tune해 평가 PSNR 18.83에서 23.21로 올림.' },
+    { id: 'merge', name: '맵', sub: '구간 합치기', metric: '장면당 20.1 s', status: 'doing',
+      detail: '0.5초마다 시작하는 2초 구간들을 한 좌표계로 합쳐 맵 파일로 저장. 가까운 물체가 두 겹으로 보이는 문제와 움직이는 차 처리가 남음.' },
+    { id: 'render', name: '렌더', sub: '원하는 카메라 위치', metric: '장당 4.7 ms', status: 'done',
+      detail: '맵을 차 카메라 위치나 추종 시점 등 어느 시점에서든 렌더함. 입력에 없던 시점일수록 번짐이 커짐.' },
+    { id: 'fix', name: '보정', sub: 'Difix3D+ 또는 ArtiFixer', metric: '장당 139 ms 또는 평균 112 ms', status: 'doing',
+      detail: 'Difix3D+는 한 장씩 고쳐 폐루프에 바로 쓸 수 있음. ArtiFixer는 영상 덩어리 단위라 맵을 미리 고쳐 두는 용도로 시험할 예정.' },
+    { id: 'alpamayo', name: 'Alpamayo', sub: '주행 판단', metric: '궤적과 추론 문장', status: 'doing', loop: true,
+      detail: '보정된 화면을 보고 궤적을 냄. 그 궤적으로 Genesis 차량이 움직이고, 새 카메라 위치에서 다시 렌더함. 이전 맵으로 폐루프를 한 번 돌려 봄.' }
+  ],
+
+  roadmap: [
+    {
+      track: '장면별 3DGS 맵',
+      nodes: [
+        { id: 'v4', name: '058 장면별 학습 (v4)', status: 'done', date: '11/27',
+          detail: '장면마다 45,000회 최적화한 3DGS. 학습 중 Difix3D로 경로 밖 시점을 24회 고쳐 다시 학습에 넣음.',
+          metric: 'PSNR 22.55, 학습 1.76 h' },
+        { id: 'init', name: 'STORM 출력을 시작점으로', status: 'done', date: '11/27',
+          detail: 'v4와 같은 학습에서 시작점만 STORM 출력으로 바꿈. 버스 같은 큰 물체를 더 일찍 잡음.',
+          metric: 'PSNR 22.30, 학습 1.25 h' }
+      ]
+    },
+    {
+      track: 'Feed-forward 맵 (STORM)',
+      nodes: [
+        { id: 'waymo', name: 'Waymo 가중치 시험', status: 'done', date: '11/27',
+          detail: '공개 가중치를 알파마요에 그대로 넣음. 정면 위주라 측면과 뒤쪽이 번지고 거리가 1.6배에서 2.1배 멀게 나옴.',
+          metric: '평가 PSNR 18.83' },
+        { id: 'ft', name: '카메라 5대 fine-tune', status: 'done', date: '11/28부터 11/30',
+          detail: '알파마요 clip 50개, 229개, 456개로 세 번 학습. 세 번 모두 Waymo 가중치에서 새로 시작한 전체 fine-tune.',
+          metric: '평가 PSNR 22.01, 23.01, 23.21' },
+        { id: 'map', name: '구간 합치기로 맵 저장', status: 'done', date: '11/30',
+          detail: '0.5초마다 시작하는 2초 구간들의 Gaussian을 한 좌표계로 옮겨 하나의 맵 파일로 저장.',
+          metric: '맵 PSNR 20.31, 20.1 s' },
+        { id: 'dyn', name: '움직이는 차 처리', status: 'doing', date: '진행 중',
+          detail: '입력 마스크로 움직이는 차를 재학습 없이 뺄 수 있음을 확인. 차가 가렸던 바닥을 채우는 일이 남음.',
+          metric: '' },
+        { id: 'latent', name: 'Alpamayo latent 추가 여부', status: 'decide', date: '판단 필요',
+          detail: 'Alpamayo 2 Edge의 latent(약 3,236 토큰, 2048차원)를 STORM 학습에 넣을지, 넣는다면 어느 방향인지 결정해야 함.',
+          metric: '' }
+      ]
+    },
+    {
+      track: '보정 모델',
+      nodes: [
+        { id: 'difix', name: 'Difix3D+ 후처리', status: 'done', date: '12/01',
+          detail: '렌더를 한 장씩 고침. 참조 사진 1장. 기록 경로에서 효과가 있음.',
+          metric: '+0.44 dB, 장당 139 ms' },
+        { id: 'artifixer', name: 'ArtiFixer 후처리', status: 'doing', date: '12/01',
+          detail: '렌더 영상을 약 28프레임 덩어리로 고침. 입력에 없던 방향에서 효과가 큼. 채운 내용이 실제와 다를 수 있음.',
+          metric: '+1.81 dB, 평균 112 ms, 첫 프레임 약 3 s' },
+        { id: 'pseudo', name: 'ArtiFixer로 맵 다시 학습', status: 'next', date: '예정',
+          detail: '경로 밖 가상 경로의 렌더를 ArtiFixer로 고쳐 맵 학습에 넣음. 폐루프에서는 렌더만 하면 되어 지연 문제가 없음.',
+          metric: '' }
+      ]
+    },
+    {
+      track: '폐루프 시험',
+      nodes: [
+        { id: 'loop', name: 'Genesis 차량과 Alpamayo 주행', status: 'done', date: '11/27',
+          detail: '3DGS 맵을 차 카메라 위치에서 렌더해 Alpamayo에 넣고, 그 궤적으로 차를 움직이는 폐루프를 이전 맵으로 시험함.',
+          metric: '렌더 프레임당 20.6 ms' },
+        { id: 'consist', name: '화면과 실제 차량 위치 일관성 검사', status: 'next', date: '예정',
+          detail: '알파마요 obstacle GT(3D box, track ID)를 렌더 시점에 투영해, 보정 결과에서 차가 새로 생기거나 사라지는지 셈.',
+          metric: '' },
+        { id: 'chunk', name: 'ArtiFixer 덩어리 단위 폐루프', status: 'next', date: '예정',
+          detail: '덩어리 4, 8, 28프레임에서 같은 장면을 주행해 판단 간격과 화면 품질을 비교함.',
+          metric: '' }
+      ]
+    }
+  ],
+
+  now: {
+    doing: [
+      '움직이는 차가 가렸던 바닥 채우기',
+      'ArtiFixer와 Difix3D+를 경로 밖 시점에서 비교'
+    ],
+    open: [
+      'clip 229개에서 456개로 늘린 이득이 평가 +0.20 dB로 작음. 데이터를 더 넣어도 이득이 클지 미확인',
+      '구간 합치기에서 가까운 주차 차와 건물이 두 겹으로 보임',
+      'top view에서 길가 물체가 도로 바깥쪽으로 퍼지고 나무가 하얗게 뜸',
+      'ArtiFixer가 채운 내용이 실제와 다를 수 있음. 프레임 사이 깜빡임은 정량으로 안 잼'
+    ],
+    decide: [
+      'Alpamayo latent를 STORM 학습에 추가할지'
+    ]
+  },
+
+  evalStages: [
+    { name: 'Waymo 가중치', psnr: 18.83, clips: '없음', iter: '없음', time: '없음' },
+    { name: 'ft50', psnr: 22.01, clips: '50', iter: '20,000', time: '약 20 h' },
+    { name: 'ft229', psnr: 23.01, clips: '229', iter: '5,500', time: '약 5.5 h' },
+    { name: 'ft456', psnr: 23.21, clips: '456', iter: '8,500', time: '9.4 h' }
+  ],
+
+  unseenMethods: ['Waymo 가중치', 'ft50', 'ft229', 'ft229 + Difix3D+'],
+  unseen: [
+    { scene: '시내 거리, 흐림 (정면)', v: [17.00, 19.69, 21.21, 21.51] },
+    { scene: '시내 거리, 흐림 (왼쪽)', v: [15.96, 16.08, 18.52, 18.01] },
+    { scene: '나무 많은 주택가, 역광 (정면)', v: [14.70, 17.48, 17.44, 18.04] },
+    { scene: '나무 많은 주택가, 역광 (왼쪽)', v: [14.40, 15.11, 16.33, 16.76] },
+    { scene: '주택가 058 (정면)', v: [15.10, null, 19.27, 19.78] },
+    { scene: '상가 거리, 맑음 (정면)', v: [13.40, null, 16.31, 16.89] },
+    { scene: 'ADI 골목, 다른 데이터셋 (정면)', v: [14.81, 16.69, 17.13, 17.18] }
+  ],
+
+  timing: [
+    { step: 'STORM 한 번 통과', unit: '2초 구간당', value: '74 ms', note: '사진 20장' },
+    { step: '구간 합치기와 렌더', unit: '화면 한 장당', value: '4.7 ms', note: '' },
+    { step: '20초 주행 전체를 맵으로', unit: '장면당', value: '20.1 s', note: '' },
+    { step: 'Difix3D+', unit: '화면 한 장당', value: '139 ms', note: '첫 프레임도 139 ms, GPU 메모리 3.8 GB' },
+    { step: 'ArtiFixer 1.3B', unit: '화면 한 장당 평균', value: '112 ms', note: '첫 프레임 약 3 s, GPU 메모리 10 GB' }
+  ],
+
+  glossary: [
+    ['폐루프 (closed loop)', '모델의 판단이 다음 입력 화면을 바꾸는 시험 방식. 기록 영상을 다시 재생하는 open loop와 다름'],
+    ['STORM', '2초 구간 사진 20장(4개 시각, 카메라 5대)을 한 번 통과시켜 화소마다 Gaussian과 속도를 내는 feed-forward 모델 (ICLR 2025)'],
+    ['feed-forward', '장면마다 최적화하지 않고, 미리 학습한 신경망을 한 번 통과시켜 결과를 얻는 방식'],
+    ['ft50, ft229, ft456', '알파마요 clip 50개, 229개, 456개로 한 STORM fine-tune'],
+    ['평가 PSNR', '평가 clip 6개, 카메라 5대에서 렌즈 안, 자기 차 아님, 하늘 아님 화소만 채점한 PSNR'],
+    ['주행 PSNR', '학습 안 한 장면을 기록 경로에서 렌더해 실제 사진과 비교한 PSNR (하늘과 자기 차 제외)'],
+    ['Difix3D+', '렌더를 1 step 이미지 diffusion으로 한 장씩 고치는 후처리'],
+    ['ArtiFixer', 'Wan 2.1 기반 영상 diffusion. 렌더 영상을 덩어리 단위로 고치고, 빈 곳은 새로 생성함'],
+    ['Alpamayo', 'NVIDIA 주행 모델과 그 데이터셋(PhysicalAI-AV). 데이터는 20초 clip 단위']
+  ],
+
+  references: [
+    ['STORM: Spatio-Temporal Reconstruction Model for Large-Scale Outdoor Scenes', 'ICLR 2025'],
+    ['Difix3D+: Improving 3D Reconstructions with Single-Step Diffusion Models', 'CVPR 2025'],
+    ['ArtiFixer', 'SIGGRAPH 2026, arXiv 2603.00492'],
+    ['NVIDIA PhysicalAI-AV (Alpamayo) dataset', 'NVIDIA']
+  ]
+};
