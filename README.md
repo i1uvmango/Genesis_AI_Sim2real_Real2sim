@@ -113,10 +113,6 @@ flowchart LR
 
 **방향** — 장면마다 오래 최적화하던 방식에서, 미리 학습한 신경망이 몇 초 만에 world 를 내고 필요한 곳만 다듬는 방식으로 옮겨 가는 중.
 
-![](./car_test/res_wjdaksry/1027/final_combined_drive.gif)
-
-* 10월 말 — 위부터 실제 전방 사진 / 2DGS·LiDAR 결합 collider 형상 / 사진 색을 입힌 collider
-
 #### STORM feed-forward (11월 말, 학습 안 한 알파마요 장면)
 
 | 공개 가중치 대 fine-tune 비교 | STORM 맵 (.ply) |
