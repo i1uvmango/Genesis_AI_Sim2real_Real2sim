@@ -2,6 +2,27 @@
 
 > **Genesis 물리 엔진 위에 "실제처럼 움직이는 차량"과 "실제 주행 기록으로 만든 world"를 함께 만들어, 시뮬레이터에서 배운 주행이 현실로 넘어가게 하는 연구.**
 
+<p align="center">
+  <a href="https://i1uvmango.github.io/Genesis_AI_Sim2real_Real2sim/"><img src="./dashboard/media/og.jpg" width="100%"/></a>
+</p>
+
+<p align="center">
+  <b><a href="https://i1uvmango.github.io/Genesis_AI_Sim2real_Real2sim/">연구 현황 대시보드 열기 → i1uvmango.github.io/Genesis_AI_Sim2real_Real2sim</a></b><br/>
+  <sub>목표·파이프라인·로드맵·최신 결과, 날짜별 리포트를 한 페이지에서</sub>
+</p>
+
+<p align="center">
+  <a href="https://i1uvmango.github.io/Genesis_AI_Sim2real_Real2sim/"><img src="./dashboard/media/teaser.gif" width="100%"/></a>
+</p>
+
+| 최신 결과 (STORM, 학습 안 한 장면) | Ground Truth | Waymo 공개 가중치 | fine-tune (ours) | ours + Difix3D+ |
+|---|---|---|---|---|
+| 알파마요 fine-tune | ![](./dashboard/media/ft_gt.jpg) | ![](./dashboard/media/ft_waymo.jpg) | ![](./dashboard/media/ft_ours.jpg) | ![](./dashboard/media/ft_ours_difix.jpg) |
+
+| 렌더 후처리 비교 | STORM | Difix3D+ | ArtiFixer | 맵 정면 | 맵 chase 시점 |
+|---|---|---|---|---|---|
+| | ![](./dashboard/media/fx_storm.jpg) | ![](./dashboard/media/fx_difix.jpg) | ![](./dashboard/media/fx_artifixer.jpg) | ![](./dashboard/media/map_front.jpg) | ![](./dashboard/media/map_chase.jpg) |
+
 **Abstract (EN).** We build two halves of a driving simulator on the Genesis physics engine. *Vehicle*: ray-wheel dynamics with a Pacejka tire model, calibrated against a reference physics simulator, and a driving policy distilled from a 2048-env MPPI controller into a lightweight mapper refined by residual RL. *World*: drivable scenes reconstructed from real driving logs (camera + LiDAR), where a collider mesh carries physics and Gaussian splats carry appearance, moving from hours of per-scene optimization toward seconds-scale feed-forward reconstruction (STORM). Together they form the rehearsal for a Real2Sim → Sim2Real loop.
 
 | 차량 — 2048개 후보 미래를 병렬 물리로 굴려 최적 제어를 고르는 MPPI | World — 실제 주행 기록으로 만든 장면을 Genesis 차량이 주행 |
