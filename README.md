@@ -74,7 +74,7 @@ flowchart LR
 
 ## 3. 차량 — Physics-Grounded Driving Policy
 
-![](./car_test/res_wjdaksry/1202/vehicle_pipeline.png)
+![](./car_test/res_wjdaksry/1202/vehicle_mlp.png)
 
 | 단계 | 내용 | 결과 |
 |---|---|---|
