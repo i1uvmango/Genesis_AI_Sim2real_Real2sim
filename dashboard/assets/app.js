@@ -408,7 +408,7 @@
     compare('#sw-fx', '#wipe-fx', [
       { label: 'STORM 원본', src: 'media/fx_storm.jpg' },
       { label: 'Difix3D+', src: 'media/fx_difix.jpg' },
-      { label: 'ArtiFixer 1.3B', src: 'media/fx_artifixer.jpg' }
+      { label: 'ArtiFixer 1.3B', src: 'media/fx_af.jpg' }
     ], 0);
 
     $('#timing').innerHTML = '<thead><tr><th>단계</th><th>단위</th><th>시간 (RTX 4090 실측)</th><th>비고</th></tr></thead><tbody>' +
