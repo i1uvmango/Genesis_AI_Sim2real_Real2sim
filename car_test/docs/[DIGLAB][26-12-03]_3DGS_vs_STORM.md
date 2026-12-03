@@ -93,12 +93,12 @@ for 45,000번:
 |학습한 카메라 배치에 묶임|공개 Waymo 가중치는 정면 3대로만 배워 측면·뒤쪽이 약했음 → 알파마요로 fine-tune|오른손잡이용 가위|
 |2초 안은 등속직선운동|Gaussian 마다 속도 하나 — 가속·회전은 표현 못 함|직선으로만 움직이는 화살표|
 
-### 질문: 그렇다면 시간 비용이 적으니, STORM을 여러 view에서 렌더링 한 가우시안을 정합하면 되지 않는가?
+## 질문: 그렇다면 시간 비용이 적으니, STORM을 여러 view에서 렌더링 한 가우시안을 정합하면 되지 않는가?
 
 * 주행 view에 대해서는 가능
 * Novel view에 대해서는 생성모델 / Map Prior 기반으로 채움
 
-### 질문 : 주행 view에 대해서는 alpamayo 의 latent 같은 semantic latent 사용 시 
+## 질문 : 주행 view에 대해서는 alpamayo 의 latent 같은 semantic latent 를 정보 정합용으로 사용할 수 있지 않을까?
 
 * **그렇다면 
 
