@@ -1,0 +1,22 @@
+{
+ "base": {
+  "hole_psnr": 9.14,
+  "frames": 252
+ },
+ "s1b": {
+  "hole_psnr": 17.92,
+  "frames": 252
+ },
+ "s1c_nocond": {
+  "hole_psnr": 17.55,
+  "frames": 252
+ },
+ "s1c": {
+  "hole_psnr": 18.43,
+  "frames": 252
+ },
+ "s1c_actor": {
+  "hole_psnr": 18.43,
+  "frames": 252
+ }
+}

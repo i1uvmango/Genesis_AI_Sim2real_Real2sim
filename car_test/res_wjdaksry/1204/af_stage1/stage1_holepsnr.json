@@ -1,0 +1,22 @@
+{
+ "base": {
+  "hole_psnr": 9.14,
+  "frames": 252
+ },
+ "a": {
+  "hole_psnr": 15.05,
+  "frames": 252
+ },
+ "b": {
+  "hole_psnr": 13.44,
+  "frames": 252
+ },
+ "c": {
+  "hole_psnr": 16.01,
+  "frames": 252
+ },
+ "c_nocond": {
+  "hole_psnr": 14.75,
+  "frames": 252
+ }
+}
