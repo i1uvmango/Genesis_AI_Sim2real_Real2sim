@@ -3,6 +3,14 @@
 
 ## 요약
 
+**결과**
+* 사실적인 동적 객체(걷는 다리 등)는 ArtiFixer 쪽에서만 나올 수 있음 — STORM 은 240×160·등속 직선이라 위치 보조만 가능
+* 공개 ArtiFixer 는 걷는 사람의 다리 움직임을 오히려 지움 → 원인은 정적 데이터셋(DL3DV)으로 학습해 "참조와 안 맞으면 artifact" 로 배운 것
+* semantic 후보 8개 비교: 동적 객체에는 3D 상자 track 이 가장 맞고, 모양은 class map(EoMT 6장 29 ms), 판단 정보는 Alpamayo latent 가 보완
+
+**미해결**
+* 데이터 문제인지 먼저 검증: STORM v3 렌더 ↔ 실제 사진 쌍(clip 392개)으로 공개 1단계 teacher 를 fine-tune (3,000 step × 16, 논문과 같은 코드)
+* 대조 A 공개판 / B fine-tune / C B + 3D 상자 조건 — 아직 학습 전, 학습 시간은 추정치
 
 ---
 목표 : semantic layer를 나누어서 **동적 객체 움직임** 관리를 realistic 하게 함
