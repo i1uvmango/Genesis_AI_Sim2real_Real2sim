@@ -129,3 +129,37 @@
 * 이후: 카메라 하나를 입력에서 뺀 렌더 추가 (빈 곳이 큰 망가짐), 걷는 사람 clip 과 골격 조건
 
 > 우선 로컬로 실제로 데이터 문제인지 검증
+
+## ArtiFixer 에 semantic 을 넣는 구조 4가지
+
+> 정보의 생김새가 넣는 자리를 정함 — 화소 위치가 있으면 opacity 처럼 토큰에 더하고, 없으면 attention 으로 넣어야 함
+
+![](../../res_wjdaksry/1205/af_stage1/fig3_compare_4.png)
+* 출처: ArtiFixer 논문 Fig. 3 (Transformer block) 위에 각 방식을 더해 다시 그림 (GPT 이미지 생성). 빨강 = 추가되는 부분, 빨강 점선 = 가능하지만 학습 안 한 부분
+* (a) 만 실제로 학습함 → [ArtiFixer Stage-1 결과](%5BDIGLAB%5D%5B26-12-05%5D%5B정만교%5D_artifixer_stage1_결과.md)
+
+| 방식 | 넣는 자리 | 구조 변경 | 새 parameter | 시간 비용 | 쉬운 예 |
+|---|---|---|---|---|---|
+| **(a) condition adapter** (3D 상자·골격) | opacity 와 같은 ⊕ | 없음 — block 마다 Linear 1개 | 11.84M (1.3B 의 0.9%) | 학습 step 차이 없음, 추론 +1.9% (실측) | 이미 있는 콘센트에 플러그 하나 더 |
+| (b) ControlNet | block 출력 | block 을 복사한 branch 추가 | 복사한 block 만큼 (수십 %) | SD 논문 +34%/step·메모리 +23%. Wan 에 절반 복사 시 ≈ +50% (추정) | 조건만 처리하는 공장을 하나 더 지음 |
+| (c) class map | (a) 와 같은 ⊕ (채널 concat) | 없음 — Linear 입력만 256 → 256 + 64C | class 채널당 +2.95M | (a) 수준 + segmentation 6장 29 ms | 같은 플러그에 선 몇 가닥 추가 |
+| (d) Alpamayo latent | 새 Cross-Attention 층 | block 마다 attention 층 추가 | ≈ 280M (block 당 1536² × 4, 추정) | latent 22장 125 ms + α + attention 계산 증가 | 통역사를 새로 고용 |
+
+**화소 위치가 있는 정보(a·c)는 구조를 안 바꾸고 넣을 수 있음. (b)·(d)는 층을 새로 붙여야 해서 비용이 큼**
+
+* ControlNet 은 복잡한 조건(edge·depth 영상)을 branch 가 해석함. 상자·골격처럼 단순한 map 은 (a) 로 충분한지가 12/05 시험의 질문
+* (c) 는 상자(위치·종류) + 골격(모양)과 정보가 겹쳐 후순위, (d) 는 효과 근거 없이 구조 변경·학습 비용이 들어 보류
+
+### 정보별 의존성
+
+| 정보 | 무엇에 의존하나 | 새 시점 (novel view) | 다른 데이터 (ADI 등) | 추가 시간 |
+|---|---|---|---|---|
+| **3D 상자 track** | NVIDIA 가 미리 단 오프라인 라벨 + 카메라 자세 | O — 3D 라 어느 카메라로도 투영 | X — 라벨 없음, 3D 검출·추적기 필요 | 0 (라벨 읽기) |
+| 골격 | ViTPose 를 **실제 사진** 에 돌린 결과 | X — 실제 사진이 없는 시점은 골격도 없음 | O | 사진마다 추론 |
+| class map | 2D segmentation 을 실제 사진에 돌린 결과 | X — STORM 이 class 를 같이 렌더해야 함 | O | 6장 29 ms (EoMT) |
+| Alpamayo latent | Alpamayo 2 Edge + 알파마요 카메라 6대 배치 22장 | X — 실제 사진 입력 | 카메라 배치가 다르면 불확실 | 22장 125 ms + α |
+
+**novel view 와 다른 데이터에 모두 쓸 수 있는 정보는 없음 — 3D 상자는 데이터에, 나머지는 실제 사진에 묶임**
+
+* 3D 상자가 지금 잘 되는 이유는 알파마요에 NVIDIA 라벨이 있어서임. ADI·실시간 주행에서는 3D 검출기 비용·오차가 새로 생김
+* 골격은 novel view 에서 따로 만들어야 함 (미해결)
