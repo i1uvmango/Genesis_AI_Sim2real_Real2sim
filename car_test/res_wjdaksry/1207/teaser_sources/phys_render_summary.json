@@ -1,0 +1,22 @@
+{
+ "a_sf_clear": {
+  "frames": 72,
+  "sim_vs_recorded_xy_mean_m": 0.183,
+  "max_m": 0.205
+ },
+ "b_shops_sunset": {
+  "frames": 92,
+  "sim_vs_recorded_xy_mean_m": 0.195,
+  "max_m": 0.267
+ },
+ "c_trees_overcast": {
+  "frames": 100,
+  "sim_vs_recorded_xy_mean_m": 0.219,
+  "max_m": 0.249
+ },
+ "d_sf_reality": {
+  "frames": 80,
+  "sim_vs_recorded_xy_mean_m": 0.2,
+  "max_m": 0.25
+ }
+}

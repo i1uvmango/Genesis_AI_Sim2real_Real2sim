@@ -1,0 +1,22 @@
+{
+ "s1c": {
+  "hole_psnr": 18.43,
+  "frames": 252
+ },
+ "s1c_nored": {
+  "hole_psnr": 18.3,
+  "frames": 252
+ },
+ "s1c_walk": {
+  "hole_psnr": 18.41,
+  "frames": 252
+ },
+ "s1c_refswap": {
+  "hole_psnr": 18.38,
+  "frames": 252
+ },
+ "s1c_nocond": {
+  "hole_psnr": 17.55,
+  "frames": 252
+ }
+}

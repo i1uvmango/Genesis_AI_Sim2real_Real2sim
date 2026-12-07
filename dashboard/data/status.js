@@ -159,6 +159,35 @@ window.STATUS = {
     ['Alpamayo', 'NVIDIA 주행 모델과 그 데이터셋(PhysicalAI-AV). 데이터는 20초 clip 단위']
   ],
 
+  // 본문(첫 화면과 날짜별 기록)에서 각 용어가 처음 나오는 자리에 점선 밑줄을 긋고, 마우스를 올리면 easy 문장을 보여줌.
+  // 위 glossary는 연구자용 정의, 여기는 전문 용어 없이 쓴 풀이. alt = 같은 뜻의 다른 표기
+  terms: [
+    { k: 'PSNR', easy: '만든 화면이 실제 사진과 얼마나 닮았는지 나타내는 점수. 높을수록 비슷함. 3 dB 오르면 화소 오차가 약 절반으로 줄어듦' },
+    { k: 'dB', easy: 'PSNR 점수의 단위. 3 dB 오르면 화소 오차가 약 절반, 10 dB 오르면 10분의 1' },
+    { k: 'Gaussian', easy: '3D 공간에 뿌린 작고 반투명한 색 덩어리. 수십만 개가 모여 장면 하나를 이룸' },
+    { k: '3DGS', alt: ['3D Gaussian Splatting'], easy: 'Gaussian 덩어리를 공간에 뿌려 장면을 표현하고, 원하는 위치에서 사진처럼 그려 내는 방법' },
+    { k: 'feed-forward', easy: '장면마다 오래 학습하지 않고, 미리 학습한 모델에 사진을 한 번 넣어 바로 결과를 얻는 방식' },
+    { k: 'fine-tune', easy: '이미 학습된 모델을 우리 데이터로 조금 더 학습시켜 우리 환경에 맞추는 것' },
+    { k: 'STORM', easy: '2초 분량 사진 20장을 넣으면 0.1초 안에 그 거리의 3D 장면을 만들어 주는 모델' },
+    { k: 'ArtiFixer3D+', easy: 'ArtiFixer로 고친 화면을 다시 3D 장면 학습에 넣어, 어느 시점에서 봐도 고쳐진 모습이 나오게 하는 절차' },
+    { k: 'ArtiFixer', easy: '3D 장면을 그린 영상에서 번지거나 빈 곳을 영상 생성 AI로 자연스럽게 채워 고치는 모델' },
+    { k: 'Difix3D+', alt: ['Difix3D', 'Difix'], easy: '3D 장면을 그린 화면을 한 장씩 실제 사진처럼 다듬어 주는 AI' },
+    { k: 'diffusion', easy: '잡음에서 시작해 조금씩 그림을 만들어 가는 생성 AI 방식' },
+    { k: '폐루프', alt: ['closed loop'], easy: '주행 AI가 핸들을 꺾으면 다음 화면도 그만큼 바뀌는 시험. 실제 도로처럼 판단 결과가 다시 입력이 됨' },
+    { k: 'open loop', easy: '녹화한 영상을 그대로 틀어 주는 시험. 주행 AI가 다르게 판단해도 화면은 바뀌지 않음' },
+    { k: 'opacity', easy: '그려 낸 화면을 얼마나 믿을지 나타내는 값. 0이면 AI가 새로 그리고, 1이면 그대로 둠' },
+    { k: 'latent', easy: 'AI 모델 안에서 쓰는 압축된 숫자 표현. 사람이 바로 읽을 수 있는 값은 아님' },
+    { k: 'LiDAR', easy: '레이저를 쏘아 주변 물체까지의 거리를 재는 센서' },
+    { k: '렌더', easy: '3D 장면을 원하는 카메라 위치에서 사진처럼 그려 내는 것' },
+    { k: 'Alpamayo', alt: ['알파마요'], easy: 'NVIDIA의 주행 AI와, 그 AI를 만들 때 쓴 실제 주행 기록 데이터' },
+    { k: 'clip', easy: '20초 분량의 주행 기록 하나' },
+    { k: 'Genesis', easy: '물리 시뮬레이터. 바퀴와 서스펜션까지 계산해 가상 차량이 실제처럼 움직이게 함' },
+    { k: 'Waymo 가중치', easy: 'Waymo 회사 데이터로 학습해 공개된 STORM 모델. 우리 데이터로 다시 학습하기 전의 출발점' },
+    { k: '3D box', easy: '주변 차와 사람의 위치, 크기, 방향을 나타낸 3D 상자' },
+    { k: 'top view', easy: '하늘에서 내려다본 시점' },
+    { k: 'reality view', alt: ['Reality View'], easy: '차 위쪽에서 차와 주변을 함께 내려다보는 시점' }
+  ],
+
   references: [
     ['STORM: Spatio-Temporal Reconstruction Model for Large-Scale Outdoor Scenes', 'ICLR 2025'],
     ['Difix3D+: Improving 3D Reconstructions with Single-Step Diffusion Models', 'CVPR 2025'],

@@ -26,7 +26,7 @@ LINK = re.compile(r'(!?\[[^\]]*\]\()(<[^>]+>|[^)\s]+)((?:\s+"[^"]*")?\))')
 ATTR = re.compile(r'''((?:src|href)=["'])([^"']+)(["'])''')
 
 
-LABELS = {'결과': 'result', '미해결': 'open', '판단 필요': 'decide'}
+LABELS = {'결과': 'result', '미해결': 'open', '판단 필요': 'decide', '쉽게 말하면': 'easy'}
 
 
 def section(lines, pattern):
@@ -40,16 +40,17 @@ def section(lines, pattern):
 
 
 def recap(lines):
-    """the report's own summary block: bullets under 결과 / 미해결 / 판단 필요, plus the next step list the author wrote."""
-    out = dict(result=[], open=[], decide=[], next=[], raw='')
+    """the report's own summary block: the plain-word line(s) after 쉽게 말하면, bullets under 결과 / 미해결 / 판단 필요,
+    plus the next step list the author wrote."""
+    out = dict(easy=[], result=[], open=[], decide=[], next=[], raw='')
     sec = section(lines, r'^요약'); cur = None
     for l in sec:
-        t = l.strip(); m = re.match(r'^\*\*(결과|미해결|판단 필요)\*\*\s*[:：]?\s*(.*)', t)
+        t = l.strip(); m = re.match(r'^\*\*(결과|미해결|판단 필요|쉽게 말하면)\*\*\s*[:：]?\s*(.*)', t)
         if m:
             cur = LABELS[m[1]]
             if m[2]: out[cur].append(m[2])
             continue
-        b = re.match(r'^[-*]\s+(.*)', t)
+        b = re.match(r'^(?:[-*]|\d+[.)])\s+(.*)', t)               # bullets or a numbered list
         if b and cur: out[cur].append(b[1])
     if not (out['result'] or out['open'] or out['decide']):
         out['raw'] = '\n'.join(sec).strip()[:2500]              # summary written as a table or prose: keep it as markdown

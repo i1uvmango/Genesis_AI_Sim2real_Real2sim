@@ -26,6 +26,10 @@ jobs:
       # only the reports and the page are needed; the media folder (several GB) is loaded from raw GitHub by the page
       - uses: actions/checkout@v4
         with:
+          # whole commit history for the activity heatmap (depth 1 = only the last commit); blob:none = commits only, file
+          # contents are fetched just for the sparse paths below, so the media history (several GB) is not downloaded
+          fetch-depth: 0
+          filter: blob:none
           sparse-checkout: |
             car_test/docs
             dashboard

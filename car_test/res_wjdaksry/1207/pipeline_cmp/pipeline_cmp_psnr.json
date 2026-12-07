@@ -1,0 +1,20 @@
+{
+ "old_pub": {
+  "full_psnr": 14.89,
+  "box_psnr": 15.43,
+  "frames": 252,
+  "box_frames": 252
+ },
+ "v3_pub": {
+  "full_psnr": 15.03,
+  "box_psnr": 15.0,
+  "frames": 252,
+  "box_frames": 252
+ },
+ "s1c": {
+  "full_psnr": 20.77,
+  "box_psnr": 17.44,
+  "frames": 252,
+  "box_frames": 252
+ }
+}

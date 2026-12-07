@@ -32,3 +32,7 @@ car_test/pdf/*.html
 # === API 키 (V-World 등) ===
 .env
 *.env
+
+# === 대용량 원본·압축 (100 MB 제한, 문서에서 안 씀 — Drive/NAS 보관) ===
+*.zip
+teaser_sources/

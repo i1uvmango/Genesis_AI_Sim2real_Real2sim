@@ -60,6 +60,31 @@
     el.addEventListener('pointerleave', hideTip);
   };
 
+  /* ---------- plain-word hints: the first use of each status.js term in a block gets a dotted underline and an easy tooltip ---------- */
+  const TERM_SKIP = 'a,code,pre,h1,h2,h3,h4,button,svg,abbr,sup,.tag,.cap,.switch,.hero-tags,.vid-tag,.gloss,.doc-links,.recap-date,.kicker,.katex';
+  const reEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const termRe = t => new RegExp(/^[A-Za-z0-9]/.test(t) ? `(?<![A-Za-z0-9])${reEsc(t)}(?![A-Za-z0-9])` : reEsc(t));
+  const TERMS = (S.terms || []).map(x => ({ ...x, res: [x.k, ...(x.alt || [])].map(termRe) }))
+    .sort((a, b) => b.k.length - a.k.length);                    // ArtiFixer3D+ before ArtiFixer
+  const termify = (root, skip = '') => {
+    if (!root) return;
+    const sel = TERM_SKIP + skip;
+    TERMS.forEach(({ k, easy, res }) => {
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT,
+        { acceptNode: n => n.parentElement && n.parentElement.closest(sel) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+      for (let n; (n = w.nextNode());) {
+        const m = res.map(r => r.exec(n.data)).filter(Boolean).sort((a, b) => a.index - b.index)[0];
+        if (!m) continue;
+        const hit = n.splitText(m.index); hit.splitText(m[0].length);
+        const ab = document.createElement('abbr'); ab.className = 'term'; ab.tabIndex = 0; ab.textContent = hit.data; hit.replaceWith(ab);
+        const html = `<b>${esc(k)}</b> ${esc(easy)}`;
+        hover(ab, html); ab.addEventListener('click', e => showTip(html, e));      // tap on touch screens
+        break;
+      }
+    });
+  };
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.term, sup.fn')) hideTip(); });
+
   /* ---------- TOC + scrollspy (rebuilt per page) ---------- */
   let heads = [];
   const buildToc = (label, items) => {
@@ -137,6 +162,7 @@
     const raw = !cols && r.raw && window.marked ? `<div class="md-body recap-raw">${marked.parse(tilde(r.raw), { gfm: true })}</div>` : '';
     return `<div class="recap-head"><span class="recap-date">${md(doc.date)}</span><a class="recap-title" href="#/d/${doc.date}">${esc(doc.title)}</a></div>
       ${doc.summary ? `<p class="recap-sum">${inline(doc.summary)}</p>` : ''}
+      ${r.easy && r.easy.length ? `<p class="recap-easy"><b>쉽게 말하면</b> ${inline(r.easy.join(' '))}</p>` : ''}
       ${cols ? `<div class="now recap-cols">${cols}</div>` : raw || '<p class="small">이 보고서에는 요약 블록이 없음.</p>'}
       <a class="recap-more" href="#/d/${doc.date}">전체 문서 보기</a>`;
   };
@@ -219,7 +245,7 @@
         <h1 class="doc-title" id="doc${k}">${esc(doc.title)}</h1>
         <div class="doc-links"><a href="${esc(doc.url)}" target="_blank" rel="noopener">GitHub에서 원문 보기</a><span>${esc(doc.path.split('/').pop())}</span></div>`;
       const body = renderMd(doc.md, `doc${k}`);
-      art.appendChild(body);
+      art.appendChild(body); termify(body);
       $('#docs').appendChild(art);
       toc.push({ el: $('.doc-title', art), text: doc.title.split(':')[0], lv: 1 });
       $$('h2', body).forEach(h => toc.push({ el: h, text: h.textContent, lv: 2 }));
@@ -249,7 +275,7 @@
         <div class="rc-now"><b>${md(x.date)}</b><span>${esc(x.title.split(':')[0])}</span><i>${ri === 0 ? '가장 최근' : `${ri}번 전`} · ${ri + 1} / ${rdocs.length}</i></div>
         <button class="rc-nav" data-step="-1" ${ri <= 0 ? 'disabled' : ''} aria-label="더 최근 미팅">›</button>`;
       $$('.rc-nav', nav).forEach(b => b.addEventListener('click', () => { ri = Math.min(rdocs.length - 1, Math.max(0, ri + +b.dataset.step)); showRecap(); }));
-      card.innerHTML = recapHtml(x, false); fixRepo(card);
+      card.innerHTML = recapHtml(x, false); fixRepo(card); termify(card);
     };
     if (rdocs.length) showRecap();
 
@@ -434,6 +460,7 @@
     $('#refs').innerHTML = S.references.map(([t, v]) => `<li>${esc(t)}. ${esc(v)}</li>`).join('');
     $('#built').textContent = `날짜별 기록 자동 생성: ${G.built || '없음'}`;
     $$('sup.fn').forEach(f => hover(f, esc(f.dataset.fn)));
+    termify($('main', app), ',.recap-card,#timeline,.node-detail');   // the recap card is termified on its own each time it changes
 
     /* reveal */
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -1,0 +1,20 @@
+{
+ "s1c": {
+  "full_psnr": 20.77,
+  "box_psnr": 17.44,
+  "frames": 252,
+  "box_frames": 252
+ },
+ "s1c_w03": {
+  "full_psnr": 20.78,
+  "box_psnr": 18.35,
+  "frames": 252,
+  "box_frames": 252
+ },
+ "s1c_w06": {
+  "full_psnr": 20.92,
+  "box_psnr": 18.96,
+  "frames": 252,
+  "box_frames": 252
+ }
+}
