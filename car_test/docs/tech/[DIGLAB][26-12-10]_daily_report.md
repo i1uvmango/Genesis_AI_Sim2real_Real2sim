@@ -186,6 +186,31 @@ https://github.com/user-attachments/assets/4b5a6338-9338-4898-ab31-490a7b07ad2f
 - RegNet 은 원본 영상이 필요함 → 지금 저장해 둔 token 으로는 학습 못 함 → 학습이 느려짐 (얼마나 느려질지 측정 필요)
 - 판단 기준: 20~40 m recall, 사람 recall 이 기준선에 닿는지
 
+### pull 로 바꾼 구조 (계획)
+
+![](../../res_wjdaksry/1211/tesla_xattn/fig_tesla_bev_pull_plan.png)
+- 그림: 5 카메라 → RegNet + BiFPN → BEV query 가 이미지에서 pull (cross-attention) → 2배 확대 → ConvGRU → track query decoder
+	- 격자 크기·query 수는 Tesla 비공개라 우리 데이터에 맞춘 제안값. 아직 학습 안 함
+
+**1. 이미지 쪽 (K, V)**
+- 카메라 5대, 270 × 720 (가상 핀홀로 펴진 영상)
+- RegNet + BiFPN, stride 16 → 카메라마다 17 × 45 칸 → 3,825 token, 256 차원
+- K = 특징 + PE_cam (화소의 시선 방향 + 카메라 번호), V = 특징만 — V 에는 위치를 안 넣고 가져갈 내용만 둠
+
+**2. BEV map 쪽 (Q)**
+- 범위 앞 80 m · 뒤 48 m · 좌우 40 m, 2 m 칸 → 64 × 40 = 2,560 query
+- Q = MLP( 칸 좌표 PE(x, y) ⊕ 문맥 요약(카메라 전체 평균 특징) )
+
+**3. cross-attention**
+- BEV 칸 하나가 3,825 token 전부와 점수를 매기고, 점수만큼 V 를 섞어 가져옴
+- 깊이를 따로 출력하지 않음 → 같은 시선 위 10 · 19 · 30 · 45 m 칸 중 물체 크기·접지 높이가 맞는 19 m 칸 점수가 가장 높아짐
+- push 처럼 칸마다 깊이 예측 하나에 기대지 않음 → 깊이 정확도 0.49 문제를 노림
+
+**4. 뒤쪽은 지금 그대로**
+- 256 × 64 × 40 → 2배 확대 → 128 × 80 (1 m) → ConvGRU (ego-warp) → track query decoder → 3D 상자 + 번호
+- 학습 신호는 offline 3D 상자 정답 하나 — 끝까지 한 번에 학습 (MLP, W_k, W_v 포함)
+- 미해결: 2,560 × 3,825 attention 이 4090 한 대에서 도는지는 계산량 추정이고 실측 아님
+
 ## 6. 피드백
 
 | # | 피드백 | 지금까지 확인한 것 |
@@ -211,6 +236,17 @@ https://github.com/user-attachments/assets/4b5a6338-9338-4898-ab31-490a7b07ad2f
 - Edge 와 Edge 아닌 인코더 비교는 8절
 
 ## 7. ArtiFixer 연결 (계획)
+
+![](../../res_wjdaksry/1212/pipeline/fig_pipeline_line_a.png)
+- 그림: 전체 구조 — 주행 로그에서 두 갈래로 ArtiFixer 에 들어가고, 생성 영상을 고정된 Alpamayo 가 받음
+	- 위 갈래: STORM (정적 장면) 새 시점 렌더 (RGB · opacity · depth) → adapter 로 add
+	- 아래 갈래: 객체 track → 객체 token (상자 · 종류 · 번호, 256 차원) → cross-attention. 객체 track 은 학습 때 offline 3D 라벨, ADI · 실시간에선 Tesla식 BEV tracker
+	- 되돌아오는 화살표 둘: closed loop (궤적대로 자차 pose → 다음 STORM 렌더), Alpamayo 를 ArtiFixer 의 지표 · 손실로 씀
+
+- Tesla식 인코더는 Alpamayo 입력이 아니라 아래 갈래의 객체 token 공급원으로 들어감
+- Alpamayo 는 고정 — fine-tune 하면 비교 기준이 깨짐
+
+아래 그림은 이 중 ArtiFixer 안쪽 — 두 갈래가 block 의 어느 자리에 들어가는지.
 
 ![](../../res_wjdaksry/1210/trk5_bev/fig_artifixer_tracker_cond.png)
 - 그림: ArtiFixer 논문 Fig. 3 (Transformer block) 위에 tracker 조건을 더해 다시 그림. 빨강 = 추가할 부분 (계획, 아직 학습 안 함)
