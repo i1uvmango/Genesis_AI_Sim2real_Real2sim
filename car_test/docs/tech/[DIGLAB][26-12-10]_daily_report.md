@@ -1,6 +1,6 @@
 # Daily Report: Object Map on Alpamayo Vision Encoder, What to Take from Tesla
 
-- 객체 관리 맵 = 자차를 위에서 내려다본 지도(BEV) 위에 차·사람을 번호 붙여 관리하는 것
+- 객체 관리 맵 = 자차를 위에서 내려다본 BEV map 위에 차·사람을 번호 붙여 관리하는 것
 - 알파마요 비전 인코더 = Alpamayo 2 Edge 에서 사진을 처리하는 부분만 떼어 쓴 것 (학습 안 하고 고정)
 - 기준선 = YOLO11x + ByteTrack + LiDAR 깊이 (정면 카메라만 쓰고, 위치는 LiDAR 로 잼)
 - 장면 8 / 9 / 13 / 14 / 15 = 평가용 clip 번호 (12/09 문서와 같음, 학습·checkpoint 선택 모두 안 씀)
@@ -28,7 +28,7 @@
 
 ### 목표
 
-- 카메라 5대 사진을 지도 하나로 합치고, 그 위에서 차·사람에 번호를 붙여 계속 따라감
+- 카메라 5대 사진을 BEV map 하나로 합치고, 그 위에서 차·사람에 번호를 붙여 계속 따라감
 - 정답은 알파마요 데이터의 오프라인 라벨 (3D 위치·크기·방향·속도·번호)
 	- 미래 프레임까지 보고 만든 라벨이라, 트럭 뒤에 가려진 구간에도 정답 위치와 같은 번호가 있음 → 가려진 동안에도 위치를 내도록 배울 수 있음
 - LiDAR 는 학습 때 깊이 정답으로만 쓰고, 실행 때는 카메라만 씀
@@ -36,7 +36,7 @@
 
 ```
 카메라 5대 → ① 알파마요 인코더(고정) → 칸마다 특징
-           → ② 지도로 push → ③ 지도 기억(ConvGRU) → ④ 객체 찾기·추적 → ⑤ 가려진 객체 유지
+           → ② BEV map 으로 push → ③ BEV map 기억(ConvGRU) → ④ 객체 찾기·추적 → ⑤ 가려진 객체 유지
            → 3D 상자 + 번호
 ```
 
@@ -44,23 +44,22 @@
 
 1. **정보 추출**: 알파마요 비전 인코더(고정)로 카메라 5대 사진에서 칸마다 특징을 뽑음
 	- 사진 16 × 16 px 한 칸마다 특징 하나(token) → 사진 한 장(720 × 272) = 17 × 45 칸
-2. **지도로 push**: 칸마다 "무엇인지"와 "얼마나 먼지"를 내고, 카메라 위치·화각으로 지도 칸에 넣음 — 이미지에 보이는 게 지도에서 이쯤이다
+2. **BEV map 으로 push**: 칸마다 "무엇인지"와 "얼마나 먼지"를 내고, 카메라 위치·화각으로 BEV map 칸에 넣음 — 이미지에 보이는 게 BEV map 에서 이쯤이다
 	- 얼마나 먼지 = 1.5~80 m 를 64칸으로 나눈 확률
-	- 지도 = 앞 80 m · 뒤 48 m · 좌우 40 m, 1 m 칸 (128 × 80 칸)
-	- 예: 정면 사진의 차 → 지도 앞쪽 25 m 칸
-3. **지도 기억 (ConvGRU)**: 이전 지도를 자차가 움직인 만큼 옮긴 뒤 지금 지도와 섞음
-	- 물체가 가려져도 지도에 남음 (예: 트럭에 가린 차)
+	- BEV map = 앞 80 m · 뒤 48 m · 좌우 40 m, 1 m 칸 (128 × 80 칸)
+	- 예: 정면 사진의 차 → BEV map 앞쪽 25 m 칸
+3. **BEV map 기억 (ConvGRU)**: 이전 BEV map 을 자차가 움직인 만큼 옮긴 뒤 지금 BEV map 과 섞음
+	- 물체가 가려져도 BEV map 에 남음 (예: 트럭에 가린 차)
 4. **객체 찾기·추적 (detect · track query)**: 새 후보와 추적 중인 객체를 같이 갱신
-	- detect query = 이번 프레임의 새 후보 (지도에서 점수 높은 칸 128개)
+	- detect query = 이번 프레임의 새 후보 (BEV map 에서 점수 높은 칸 128개)
 	- track query = 직전까지 따라가던 객체 → 직전 7번 차는 이번에도 7번
 5. **가려진 객체 유지 (객체 queue)**: 객체마다 지난 모습을 저장
 	- 0.5초마다 3칸 + 자차 2 m 이동마다 3칸
 	- 가려진 동안 위치 = 이전 위치 + 속도 × 시간 (등속 가정) → 다시 보이면 같은 번호
 
-![](../../res_wjdaksry/1210/trk5_bev/fig_bev_time_space_axes.png)
-- 그림: 지도가 기억하는 세 축
-	- 왼쪽 = ② push (공간), 가운데 = ③ ConvGRU (시간), 오른쪽 = ⑤ 객체 queue (객체)
-	- ConvGRU 는 이전 지도를 옮기고 → 칸마다 얼마나 새로 쓸지 고르고 → 섞음. 새로 보인 게 없는 칸은 이전 기억을 그대로 유지
+![](../../res_wjdaksry/1210/trk5_bev/fig_bev_three_axes.png)
+- 그림: BEV map 이 기억하는 세 가지 — ① 어디 (push) · ② 언제 (ConvGRU) · ③ 누구 (track query + 객체 queue)
+	- ① 사진은 장면 13 정면 카메라 실제 프레임, ②③ 는 설명용 예시
 
 ## 2. Tesla 구조 — RegNet · BiFPN · video module
 
@@ -75,13 +74,13 @@
 - 그림: 같은 단계끼리 위아래 비교 — 위 = Tesla, 아래 = 우리 (실제 학습한 구조)
 	- Tesla 쪽은 AI Day 2021 · 2022 공개 발표 기준. 세부 구현과 객체 추적 방식은 공개 안 됨
 
-- 지도를 기억으로 쓰는 생각은 같음
+- BEV map 을 기억으로 쓰는 생각은 같음
 - 다른 점 1 — **입력 해상도**
 	- Tesla 는 고해상도 원본을 backbone 과 같이 학습 → 작은·먼 물체용 특징을 따로 가짐
 	- 우리는 고정된 알파마요 token(16 px 한 칸) 하나뿐 → 40 m 차의 폭이 token 1칸, 20 m 사람의 폭은 1칸보다 작음
-- 다른 점 2 — **지도 만드는 방향**
-	- push (우리) = 이미지 칸이 "나는 지도에서 이쯤"이라고 지도에 넣음 → 칸마다 깊이 예측이 틀리면 엉뚱한 칸에 들어감
-	- pull (Tesla) = 지도 칸이 "여기 뭐가 있나"를 이미지에서 가져옴
+- 다른 점 2 — **BEV map 만드는 방향**
+	- push (우리) = 이미지 칸이 "나는 BEV map 에서 이쯤"이라고 BEV map 에 넣음 → 칸마다 깊이 예측이 틀리면 엉뚱한 칸에 들어감
+	- pull (Tesla) = BEV map 칸이 "여기 뭐가 있나"를 이미지에서 가져옴
 
 ## 3. 학습과 결과
 
@@ -92,8 +91,8 @@
 | 학습 데이터 | 알파마요 데이터 1,359 clip — 약 27만 프레임 (카메라 영상 약 135만 장) |
 | 정답 | 오프라인 라벨, 깊이는 LiDAR |
 | 학습 | 20,000 step, batch 8 × 12 프레임, ≈6.3 h (RTX 4090 실측) |
-| 학습하는 부분 | 지도 · 기억 · query 부분 12.2M (인코더 고정) |
-| 실행 시간 | 인코더 카메라 1대 8.7 ms + 지도 · 추적 10.7 ms (RTX 4090 실측) |
+| 학습하는 부분 | BEV map · 기억 · query 부분 12.2M (인코더 고정) |
+| 실행 시간 | 인코더 카메라 1대 8.7 ms + BEV map · 추적 10.7 ms (RTX 4090 실측) |
 
 ### 깊이 정확도
 
@@ -137,8 +136,8 @@
 
 - 화면 구성
 	- 위 = 카메라 5대 위에 우리 3D 상자
-	- 아래 왼쪽 = 오프라인 라벨(정답), 아래 가운데 = 기준선(정면만), 아래 오른쪽 = 우리 지도
-	- 지도의 번호 = 객체 번호, 꼬리 = 지난 3초 위치
+	- 아래 왼쪽 = 오프라인 라벨(정답), 아래 가운데 = 기준선(정면만), 아래 오른쪽 = 우리 BEV map
+	- BEV map 의 번호 = 객체 번호, 꼬리 = 지난 3초 위치
 - 199 프레임, 10 fps
 
 **장면 8 · 밀집 도심**
@@ -213,10 +212,17 @@ https://github.com/user-attachments/assets/4b5a6338-9338-4898-ab31-490a7b07ad2f
 
 ## 7. ArtiFixer 연결 (계획)
 
-![](../../res_wjdaksry/1210/trk5_bev/fig_semantic_to_artifixer_flow.png)
-- 그림: tracker 출력(객체 token · 3D 상자 · 번호)이 ArtiFixer 에 조건으로 들어가는 흐름
-	- 화소 위치가 맞는 정보는 더하고, 안 맞는 정보는 cross-attention 으로 넣음
-	- 점선 = 아직 학습 안 함
+![](../../res_wjdaksry/1210/trk5_bev/fig_artifixer_tracker_cond.png)
+- 그림: ArtiFixer 논문 Fig. 3 (Transformer block) 위에 tracker 조건을 더해 다시 그림. 빨강 = 추가할 부분 (계획, 아직 학습 안 함)
+
+| tracker 출력 | 들어가는 자리 | 방식 | 이유 |
+|---|---|---|---|
+| Box Map — 3D 상자를 카메라에 투영 (종류 · 속도 · 번호) | block 30개 모두, Self-Attention 뒤 Layer Norm 다음 ⊕ (Opacity 와 같은 자리) | Linear (zero-init) → add | 화소 자리가 맞음 → 같은 자리 token 에 바로 더하면 됨 |
+| Object Tokens — 객체마다 256 + 3D 상자 위치 | block 30개 모두, Cross-Attention 의 세 번째 갈래 (K, V) | Linear 256 → 1536 → cross-attention | 화소 자리가 정해지지 않은 정보 (번호 · 겉모습) → 화면 각 자리가 "여기 있는 건 몇 번 객체?" 를 찾아 읽음 |
+
+- zero-init = 학습 시작 때 0 이라 기존 ArtiFixer 출력을 안 바꾸고 출발
+- cross-attention 에 mask — 화면 자리마다 자기를 덮는 상자의 객체만 읽음
+- 가려졌다 다시 나와도 같은 번호 → 같은 객체 token → 같은 겉모습이 목표
 
 
 =====
@@ -224,29 +230,29 @@ https://github.com/user-attachments/assets/4b5a6338-9338-4898-ab31-490a7b07ad2f
 > 피드백    
 
 
-##  알파마요 비전 인코더 조사 — Edge 대 Super
+##  알파마요 비전 인코더 조사 — Edge 대 Teacher
 
 > 피드백 2번 "엣지 인코더(증류) 문제인지, 알파마요2 인코더의 문제인지" 에 대한 조사
 
 - Edge = Alpamayo 2 Edge (2B, 차 안 배포용). 우리가 쓰는 인코더
-- Super = Alpamayo 2 Super (34B). "Edge 아닌 알파마요 2" 가 이것
+- Teacher = Alpamayo 2 Super (34B, 알파마요 큰 모델). "Edge 아닌 알파마요 2" 가 이것
 
 ### 답
 
 - **Edge 문제가 아니라 알파마요 전체가 일부러 낮은 해상도를 씀**
-	- 알파마요 모델 4개(R1 · 1.5 · 2 Super · 2 Edge) 모두 사진 한 장을 16.4만~19.7만 px 로 줄여 넣음 (2025-11 R1 부터 안 바뀜)
+	- 알파마요 모델 4개(R1 · 1.5 · 2 Teacher · 2 Edge) 모두 사진 한 장을 16.4만~19.7만 px 로 줄여 넣음 (2025-11 R1 부터 안 바뀜)
 	- NVIDIA 논문 3.2.1절: 차 안에서 돌려야 해서 token 을 최대한 적게 내는 쪽으로 설계 (https://arxiv.org/abs/2511.00088)
 	- token 을 20배 줄여 사진당 8개만 써도 궤적 오차가 2% 줄었다고 보고 (논문 Table 13)
 	- 다만 NVIDIA 는 궤적 오차만 봄 → 먼 차를 찾는 데 충분한지는 확인 안 됨
-	- Super 인코더의 바탕(Qwen3-VL)은 원래 1,677만 px 까지 받음 → 해상도를 막는 건 인코더가 아니라 알파마요 설정값
-- Super 로 바꿔도 칸 수는 그대로 — 바뀌는 건 칸 하나에 담기는 정보의 질
+	- Teacher 인코더의 바탕(Qwen3-VL)은 원래 1,677만 px 까지 받음 → 해상도를 막는 건 인코더가 아니라 알파마요 설정값
+- Teacher 로 바꿔도 칸 수는 그대로 — 바뀌는 건 칸 하나에 담기는 정보의 질
 
 ```
-[Edge]   카메라 6대 22장 → 16 px 칸 → ViT 27층 → 마지막 층만 4칸씩 묶기          → 언어 모델 2B
-[Super]  카메라 6대 24장 → 16 px 칸 → ViT 27층 → 마지막 층 + 8·16·24층 4칸씩 묶기 → 언어 모델 32B
+[Edge]     카메라 6대 22장 → 16 px 칸 → ViT 27층 → 마지막 층만 4칸씩 묶기          → 언어 모델 2B
+[Teacher]  카메라 6대 24장 → 16 px 칸 → ViT 27층 → 마지막 층 + 8·16·24층 4칸씩 묶기 → 언어 모델 32B
 ```
 
-| | Edge | Super |
+| | Edge | Teacher |
 |---|---|---|
 | 칸 크기 · ViT 크기 | 16 px · 27층 · 폭 1152 | 같음 |
 | 정면 화소 | 같음 | 같음 |
@@ -254,7 +260,7 @@ https://github.com/user-attachments/assets/4b5a6338-9338-4898-ab31-490a7b07ad2f
 | 넘기는 층 | 마지막 층만 | 마지막 층 + 중간층 3개 (DeepStack) |
 | 출발 모델 | Cosmos 3 Edge | Cosmos 3 Super Reasoner |
 
-- 우리 tracker 는 이미 중간층(12층)을 꺼내 쓰므로 Super 의 중간층 이점은 작을 것으로 추정
+- 우리 tracker 는 이미 중간층(12층)을 꺼내 쓰므로 Teacher 의 중간층 이점은 작을 것으로 추정
 
 ### 먼 차가 몇 칸에 들어가나
 
@@ -266,14 +272,14 @@ https://github.com/user-attachments/assets/4b5a6338-9338-4898-ab31-490a7b07ad2f
 
 - 우리 칸은 알파마요 광각보다 이미 촘촘함 — 차이는 **정면 망원 카메라** (우리 tracker 에는 없음)
 - 망원 영상은 데이터셋 원본의 우리 clip 1,394개 · 평가 5개에 모두 있음, 로컬에는 안 받아 둠 (약 16 GB)
-- Edge 가 Super 에서 증류됐다는 공식 언급은 없음 → 피드백의 "증류" 전제는 확인 안 됨
-- **판단 필요**: 망원 추가(약 16 GB) 와 Super 인코더 교체(4.9 GB) 중 무엇부터 할지
+- Edge 가 Teacher 에서 증류됐다는 공식 언급은 없음 → 피드백의 "증류" 전제는 확인 안 됨
+- **판단 필요**: 망원 추가(약 16 GB) 와 Teacher 인코더 교체(4.9 GB) 중 무엇부터 할지
 
 #### 출처
 
 - 화소 예산 · 인코더 설정: HuggingFace nvidia/Alpamayo-R1-10B, Alpamayo-1.5-10B, Alpamayo2-Super, Alpamayo2-Edge 모델 설정
 - Edge 카메라 구성: https://github.com/NVlabs/alpamayo2-edge
-- Super 카메라 구성: https://github.com/NVlabs/alpamayo2 , https://huggingface.co/nvidia/Alpamayo2-Super
+- Teacher 카메라 구성: https://github.com/NVlabs/alpamayo2 , https://huggingface.co/nvidia/Alpamayo2-Super
 - 설계 의도 · Table 13: https://arxiv.org/abs/2511.00088 (3.2.1절, 6.7절)
 
 ## next step
