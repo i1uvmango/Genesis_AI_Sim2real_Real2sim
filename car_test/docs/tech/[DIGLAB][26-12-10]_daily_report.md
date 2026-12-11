@@ -248,16 +248,34 @@ https://github.com/user-attachments/assets/4b5a6338-9338-4898-ab31-490a7b07ad2f
 
 아래 그림은 이 중 ArtiFixer 안쪽 — 두 갈래가 block 의 어느 자리에 들어가는지.
 
-![](../../res_wjdaksry/1210/trk5_bev/fig_artifixer_tracker_cond.png)
-- 그림: ArtiFixer 논문 Fig. 3 (Transformer block) 위에 tracker 조건을 더해 다시 그림. 빨강 = 추가할 부분 (계획, 아직 학습 안 함)
+![](../../res_wjdaksry/1210/trk5_bev/fig_artifixer_obj_xattn.png)
+- 그림: ArtiFixer 논문 Fig. 3 (Transformer block) 위에 객체 조건을 더해 다시 그림. 빨강 = 추가할 부분 (계획, 아직 학습 안 함)
 
-| tracker 출력 | 들어가는 자리 | 방식 | 이유 |
+| 넣는 것 | 들어가는 자리 | 방식 | 이유 |
 |---|---|---|---|
-| Box Map — 3D 상자를 카메라에 투영 (종류 · 속도 · 번호) | block 30개 모두, Self-Attention 뒤 Layer Norm 다음 ⊕ (Opacity 와 같은 자리) | Linear (zero-init) → add | 화소 자리가 맞음 → 같은 자리 token 에 바로 더하면 됨 |
-| Object Tokens — 객체마다 256 + 3D 상자 위치 | block 30개 모두, Cross-Attention 의 세 번째 갈래 (K, V) | Linear 256 → 1536 → cross-attention | 화소 자리가 정해지지 않은 정보 (번호 · 겉모습) → 화면 각 자리가 "여기 있는 건 몇 번 객체?" 를 찾아 읽음 |
+| Object Tokens — tracker 출력, 객체마다 256 | block 30개 모두, 기존 Cross-Attention 옆에 따로 둔 Object Cross-Attention | K = Linear( 객체 token ⊕ 상자 위치 PE ), V = Linear( 객체 token ) (zero-init) | 번호 · 겉모습은 화소 자리가 정해지지 않은 정보 → 화면 각 자리 (Q) 가 "여기 있는 건 몇 번 객체?" 를 찾아 읽음 |
+| 3D Box Position — tracker 예측 상자를 지금 카메라 좌표 (u, v, 깊이) 로 옮김 | K 에만 더함 | PE | Q 는 이미 Camera Rays 로 지금 카메라 위치를 가짐 → K 도 같은 좌표계여야 점수가 위치를 반영 |
+
+**상자는 라벨이 아니라 tracker 예측값**
+- closed loop 에는 offline 라벨이 없음 → 객체 token 과 상자 모두 track query decoder 출력을 씀
+- 학습 입력도 같은 조건 — 학습 로그에 tracker 를 돌린 예측 상자, 또는 라벨 상자에 tracker 오차만큼 noise 를 섞음 → 틀린 상자에도 버티도록
+- closed loop 상자: 원래 로그의 tracker 상자를 world 좌표로 고정해 두고, 바뀐 자차 pose 의 카메라로 옮겨 씀 (다른 차는 로그대로, 반응 안 함)
+
+**1. softmax 를 따로 둠**
+- 같은 cross-attention 에 이어 붙이면 reference token 수천 개에 객체 수십 개가 묻힘
+- reference 는 카메라끼리 상대 위치 (PRoPE), 객체는 3D 상자 위치 — 한 점수에 섞기 어려움
+- ArtiFixer 도 text 와 reference 를 각자 K, V 로 따로 attention 하고 결과만 더함 (Wan 2.1 image-to-video 방식) → 객체가 세 번째 갈래
+
+**2. 위치는 K 에 넣고 V 에는 안 넣음**
+- PRoPE 는 token 에 더하는 값이 아니라, attention 안에서 Q 쪽 카메라와 K 쪽 카메라의 상대 위치를 점수에 반영하는 방식
+- 객체도 같은 원리 — Q (지금 카메라) 와 K (상자 위치) 를 같은 좌표계로 맞춤. V 는 가져갈 내용 (번호 · 겉모습) 만
+
+**3. Box Map add 는 뺌**
+- "자기를 덮는 상자만 읽음" mask 를 쓰면, 덮는 상자가 하나인 자리는 softmax 가 항상 1 → 객체 token 을 상자 영역에 복사해 더하는 것과 같음 → Box Map add 와 중복
+- 실제 쓸 때 상자는 BEV tracker 출력이라 오차가 있음 → 영역을 딱 자르면 차가 잘리거나 엉뚱한 자리에 생김
+- 위치를 attention 점수로 찾게 하고, 학습 초기에 못 찾으면 투영 영역을 점수 가산점 (soft bias) 으로 추가
 
 - zero-init = 학습 시작 때 0 이라 기존 ArtiFixer 출력을 안 바꾸고 출발
-- cross-attention 에 mask — 화면 자리마다 자기를 덮는 상자의 객체만 읽음
 - 가려졌다 다시 나와도 같은 번호 → 같은 객체 token → 같은 겉모습이 목표
 
 
