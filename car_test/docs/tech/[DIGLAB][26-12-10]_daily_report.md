@@ -60,15 +60,9 @@
 ![](../../res_wjdaksry/1210/trk5_bev/fig_bev_time_space_axes.png)
 - 그림: 지도가 기억하는 세 축
 	- 왼쪽 = ② push (공간), 가운데 = ③ ConvGRU (시간), 오른쪽 = ⑤ 객체 queue (객체)
-
-![](../../res_wjdaksry/1210/trk5_bev/fig_bev_convgru_step.png)
-- 그림: ③ ConvGRU 한 프레임 — 옮기고 → 고르고 → 섞음
-	- 새로 보인 게 없는 칸은 이전 기억을 그대로 유지
+	- ConvGRU 는 이전 지도를 옮기고 → 칸마다 얼마나 새로 쓸지 고르고 → 섞음. 새로 보인 게 없는 칸은 이전 기억을 그대로 유지
 
 ## 2. Tesla 구조 — RegNet · BiFPN · video module
-
-![](../../res_wjdaksry/1210/trk5_bev/fig_tesla_flow.png)
-- 그림 출처: Tesla AI Day 2021 · 2022 공개 발표. 세부 구현과 객체 추적 방식은 공개 안 됨
 
 | 부분 | 하는 일 |
 |---|---|
@@ -79,6 +73,7 @@
 
 ![](../../res_wjdaksry/1210/trk5_bev/fig_tesla_vs_ours.png)
 - 그림: 같은 단계끼리 위아래 비교 — 위 = Tesla, 아래 = 우리 (실제 학습한 구조)
+	- Tesla 쪽은 AI Day 2021 · 2022 공개 발표 기준. 세부 구현과 객체 추적 방식은 공개 안 됨
 
 - 지도를 기억으로 쓰는 생각은 같음
 - 다른 점 1 — **입력 해상도**
@@ -218,14 +213,18 @@ https://github.com/user-attachments/assets/4b5a6338-9338-4898-ab31-490a7b07ad2f
 
 ## 7. ArtiFixer 연결 (계획)
 
-![](../../res_wjdaksry/1210/trk5_bev/fig_bev_tracker_artifixer.png)
-- 그림: 위 = 학습 끝난 tracker, 아래 = ArtiFixer 연결 (점선 = 아직 학습 안 함)
-
 ![](../../res_wjdaksry/1210/trk5_bev/fig_semantic_to_artifixer_flow.png)
 - 그림: tracker 출력(객체 token · 3D 상자 · 번호)이 ArtiFixer 에 조건으로 들어가는 흐름
 	- 화소 위치가 맞는 정보는 더하고, 안 맞는 정보는 cross-attention 으로 넣음
+	- 점선 = 아직 학습 안 함
 
-## 8. 알파마요 비전 인코더 조사 — Edge 대 Super
+
+=====
+
+> 피드백    
+
+
+##  알파마요 비전 인코더 조사 — Edge 대 Super
 
 > 피드백 2번 "엣지 인코더(증류) 문제인지, 알파마요2 인코더의 문제인지" 에 대한 조사
 
