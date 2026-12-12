@@ -1,0 +1,24 @@
+Generate ONE image with your image generation tool and save it as ./fig_pipeline_two_lines.png in the current directory. Image generation only, no code/HTML.
+
+Style: academic paper system-overview figure (CVPR/NeurIPS). White background, flat vector, thin dark-gray outlines, square-ish boxes with small corner radius, muted palette: blue = generation modules, green = Alpamayo (frozen, draw a small snowflake-free "frozen" text tag, no icons), orange = semantic map / object tokens, light gray = data. Sans-serif English labels, few words. No gradients, no shadows, no emoji, no decorative icons, no title banner. Landscape 16:9. Two horizontal panels separated by a thin line, labeled "(a)" and "(b)".
+
+Panel (a) label: "(a) Line A: policy-grounded world generation"
+Left to right:
+- Data box "Driving log: 5 cams + LiDAR" with a small thumbnail (use the attached front camera photo).
+- Box "STORM (feed-forward 3DGS, static scene)" -> output "Novel-view render: RGB, opacity, depth".
+- Below STORM, an orange branch: box "Object tracks: offline 3D labels (train) | Tesla-style BEV tracker (ADI, live)" -> small stack "Object tokens (box, class, ID, 256-d)".
+- Large blue box "ArtiFixer (video DiT)": render enters labeled "adapter (add)"; object tokens enter labeled "cross-attention (semantic map)".
+- Output "Generated multi-cam video (dynamic actors)".
+- Green box group "Alpamayo (frozen)": "Vision encoder" -> "LLM" -> "Trajectory + reasoning".
+- Solid arrow from trajectory back to STORM labeled "closed loop: ego pose".
+- Dashed green arrow from Alpamayo back to ArtiFixer labeled "ruler / teacher signal".
+
+Panel (b) label: "(b) Line B: perception-augmented driving model"
+Left to right:
+- Data box "Real cams (5)".
+- Orange box "Tesla-style BEV encoder (RegNet+BiFPN+BEV transformer)" -> "BEV tokens" -> small box "projector".
+- Green box "Alpamayo vision encoder" in parallel from the same cams -> "vision tokens".
+- Both token streams merge into green box "Alpamayo LLM (fine-tuned)" -> "Trajectory + reasoning".
+- Small gray note under panel (b): "needs driving-model fine-tuning; Alpamayo no longer a fixed reference".
+
+Arrows straight and aligned, text legible, generous spacing.

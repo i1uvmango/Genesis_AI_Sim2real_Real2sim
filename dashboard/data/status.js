@@ -90,6 +90,32 @@ window.STATUS = {
       ]
     },
     {
+      track: 'Semantic layer (주변 객체 정보)',
+      nodes: [
+        { id: 'sem_yolo', name: 'YOLO + ByteTrack 추적 (기준선)', status: 'done', date: '12/08',
+          detail: '프레임마다 YOLO가 차와 사람 상자를 찾고, ByteTrack이 앞 프레임과 많이 겹치는 상자끼리 같은 번호로 잇는 기존 방식. 거리는 상자 안 LiDAR 점으로 붙임. 새 방식이 얼마나 나은지 재는 기준.',
+          metric: '장점: 학습 없이 바로 쓰고, 잘 찾고, LiDAR 덕에 위치가 정확함. 단점: 화면 위 상자 겹침으로만 이어서, 잠깐 가려졌다 나오면 새 번호가 붙어 같은 객체를 놓침.' },
+        { id: 'sem_trk', name: 'Alpamayo 인코더 + 기억하는 추적', status: 'doing', date: '12/09',
+          detail: 'Alpamayo 비전 인코더 위에 객체마다 기억(시간 간격과 이동 거리 간격으로 저장)을 둔 track query head를 붙이고, 미래 프레임으로 만든 라벨로 학습함. Tesla video module의 시간·공간 기억을 객체 단위로 옮긴 것. 객체마다 token이 나와 ArtiFixer에 바로 넘길 수 있는 형태.',
+          metric: '장점: 가려졌다 나와도 같은 번호로 다시 잡는 힘이 기준선보다 좋고, 카메라만으로 실시간 동작함. 단점: 사람 많은 장면에서 덜 찾고, 카메라로 추정한 거리라 위치가 LiDAR보다 부정확함.' },
+        { id: 'sem_bevrule', name: 'YOLO + LiDAR + BEV 추적 (규칙)', status: 'next', date: '예정',
+          detail: 'YOLO 상자에 LiDAR 거리를 붙여 위에서 본 지도(BEV)에 놓고, 지도 위에서 위치와 속도를 예측하며 잇는 방식. 학습 없이 BEV의 이득만 확인하는 비교 기준이고, ADI LiDAR 구간에서 자동 라벨을 만드는 도구로도 씀.',
+          metric: '장점: 학습이 없어 바로 시험할 수 있고, 지도 위에서는 앞뒤 차가 겹치지 않아 가림에 강할 것으로 예상됨. 단점: LiDAR 없는 구간에서는 못 쓰고, 기억이 위치와 속도뿐이라 생김새로 다시 찾는 힘이 약함.' },
+        { id: 'sem_bevlearn', name: '카메라 5대 BEV + 시간·공간 기억 학습', status: 'next', date: '예정',
+          detail: '카메라 5대를 BEV 하나로 합치고, 그 위에 시간·공간 기억(spatial RNN)과 객체 query를 두어 데이터로 학습함. LiDAR는 선생과 선택 입력으로 쓰고 학습 중 무작위로 빼서 LiDAR 없이도 돌게 함. Tesla 방식에 LiDAR 실측을 더한 형태.',
+          metric: '장점: 주변 360도를 한 번에 추적하고, 한 카메라에서 가려진 객체를 다른 카메라로 이어 볼 수 있음. 단점: 학습 비용이 카메라 수만큼 늘고, 카메라 calib이 없는 ADI에는 바로 쓸 수 없음.' },
+        { id: 'sem_condmap', name: 'semantic 조건 map → ArtiFixer adapter', status: 'next', date: '예정',
+          detail: '사람과 차량의 자리, 속도, 골격을 화면 크기의 조건 그림으로 만들어 ArtiFixer에 넣는 adapter. 움직이는 객체를 상자 자리에 올바른 자세로 그리게 하는 것이 목적 (12/08 계획, 미승인).',
+          metric: '장점: 화면 위치가 정확히 맞고 기존 adapter 구조를 그대로 씀. 단점: 객체 번호(시간 연결)를 직접 담지 못해, 가려졌다 나온 객체의 겉모습이 같게 유지되는지는 따로 챙겨야 함.' },
+        { id: 'sem_xattn', name: '객체 token → ArtiFixer cross-attention', status: 'next', date: '예정',
+          detail: '추적기가 내는 객체별 token(번호, 3D 상자, 생김새)을 ArtiFixer가 cross-attention으로 읽게 함. 같은 번호의 객체는 가려졌다 나와도 같은 겉모습으로 그리게 하는 것이 목적. 이 줄의 최종 출구.',
+          metric: '장점: 생성 모델이 누가 누구인지 알고 그리며, 추적기가 좋아지면 생성 품질도 바로 좋아짐. 단점: 추적기의 놓침과 번호 바뀜이 그대로 생성 오류가 되고, ArtiFixer를 다시 학습해야 함.' },
+        { id: 'sem_lidar', name: 'LiDAR 입력 여부와 ADI calib', status: 'decide', date: '판단 필요',
+          detail: 'LiDAR를 실행 중 입력으로도 쓸지 학습 선생으로만 쓸지, 그리고 ADI 카메라 calib을 어떻게 구할지 정해야 함.',
+          metric: 'LiDAR를 입력으로 쓰면 위치가 정확해지지만 LiDAR 없는 구간과 품질 차이가 생김. 선생으로만 쓰면 어디서나 같은 품질이지만 위치 정확도는 카메라 수준에 머묾.' }
+      ]
+    },
+    {
       track: '폐루프 시험',
       nodes: [
         { id: 'loop', name: 'Genesis 차량과 Alpamayo 주행', status: 'done', date: '11/27',
@@ -108,16 +134,19 @@ window.STATUS = {
   now: {
     doing: [
       '움직이는 차가 가렸던 바닥 채우기',
-      'ArtiFixer와 Difix3D+를 경로 밖 시점에서 비교'
+      'ArtiFixer와 Difix3D+를 경로 밖 시점에서 비교',
+      'Semantic layer: 기억하는 추적의 사람 많은 장면 개선과 BEV 추적 비교 준비'
     ],
     open: [
       'clip 229개에서 456개로 늘린 이득이 평가 +0.20 dB로 작음. 데이터를 더 넣어도 이득이 클지 미확인',
       '구간 합치기에서 가까운 주차 차와 건물이 두 겹으로 보임',
       'top view에서 길가 물체가 도로 바깥쪽으로 퍼지고 나무가 하얗게 뜸',
-      'ArtiFixer가 채운 내용이 실제와 다를 수 있음. 프레임 사이 깜빡임은 정량으로 안 잼'
+      'ArtiFixer가 채운 내용이 실제와 다를 수 있음. 프레임 사이 깜빡임은 정량으로 안 잼',
+      '기억하는 추적은 가림에는 강하지만 사람 많은 장면과 거리 정확도에서 기준선보다 약함'
     ],
     decide: [
-      'Alpamayo latent를 STORM 학습에 추가할지'
+      'Alpamayo latent를 STORM 학습에 추가할지',
+      'Semantic layer에서 LiDAR를 실행 중 입력으로도 쓸지, ADI 카메라 calib을 어떻게 구할지'
     ]
   },
 
@@ -156,7 +185,10 @@ window.STATUS = {
     ['주행 PSNR', '학습 안 한 장면을 기록 경로에서 렌더해 실제 사진과 비교한 PSNR (하늘과 자기 차 제외)'],
     ['Difix3D+', '렌더를 1 step 이미지 diffusion으로 한 장씩 고치는 후처리'],
     ['ArtiFixer', 'Wan 2.1 기반 영상 diffusion. 렌더 영상을 덩어리 단위로 고치고, 빈 곳은 새로 생성함'],
-    ['Alpamayo', 'NVIDIA 주행 모델과 그 데이터셋(PhysicalAI-AV). 데이터는 20초 clip 단위']
+    ['Alpamayo', 'NVIDIA 주행 모델과 그 데이터셋(PhysicalAI-AV). 데이터는 20초 clip 단위'],
+    ['Semantic layer', 'ArtiFixer와 폐루프에 넘기는 주변 객체 정보: 객체 번호, 3D 상자, class, 속도, 골격, 객체 token'],
+    ['track query', 'MOTR, StreamPETR 방식에서 객체 하나를 프레임 사이로 이어받아 추적하는 decoder query'],
+    ['BEV', 'Bird’s Eye View. 자차 중심으로 위에서 내려다본 평면 좌표. 카메라 여러 대와 LiDAR를 한 좌표에서 합치는 데 씀']
   ],
 
   // 본문(첫 화면과 날짜별 기록)에서 각 용어가 처음 나오는 자리에 점선 밑줄을 긋고, 마우스를 올리면 easy 문장을 보여줌.
@@ -185,13 +217,24 @@ window.STATUS = {
     { k: 'Waymo 가중치', easy: 'Waymo 회사 데이터로 학습해 공개된 STORM 모델. 우리 데이터로 다시 학습하기 전의 출발점' },
     { k: '3D box', easy: '주변 차와 사람의 위치, 크기, 방향을 나타낸 3D 상자' },
     { k: 'top view', easy: '하늘에서 내려다본 시점' },
-    { k: 'reality view', alt: ['Reality View'], easy: '차 위쪽에서 차와 주변을 함께 내려다보는 시점' }
+    { k: 'reality view', alt: ['Reality View'], easy: '차 위쪽에서 차와 주변을 함께 내려다보는 시점' },
+    { k: 'Semantic layer', easy: '주변 차와 사람이 어디 있고 어떻게 움직이는지, 객체마다 번호를 붙여 정리한 정보. 영상 생성 AI와 주행 시험에 넘겨줌' },
+    { k: 'BEV', easy: '하늘에서 내려다본 평면 지도. 화면에서는 겹쳐 보이는 앞차와 뒤차가 지도에서는 따로 놓임' },
+    { k: 'track query', easy: '객체 하나를 맡아 프레임마다 따라가며 기억하는 AI 안의 칸' },
+    { k: 'YOLO', easy: '사진 한 장에서 차와 사람의 상자를 빠르게 찾는 AI' },
+    { k: 'ByteTrack', easy: '앞뒤 사진에서 많이 겹치는 상자끼리 같은 번호를 붙이는 규칙 기반 추적 방법' },
+    { k: 'cross-attention', easy: '생성 AI가 그림을 그리면서 따로 받은 정보(여기서는 객체 목록)를 참고하는 방식' },
+    { k: 'spatial RNN', easy: '자기 차 주변 땅을 칸으로 나눠, 칸마다 본 것을 기억해 두고 계속 고쳐 쓰는 기억 장치' }
   ],
 
   references: [
     ['STORM: Spatio-Temporal Reconstruction Model for Large-Scale Outdoor Scenes', 'ICLR 2025'],
     ['Difix3D+: Improving 3D Reconstructions with Single-Step Diffusion Models', 'CVPR 2025'],
     ['ArtiFixer', 'SIGGRAPH 2026, arXiv 2603.00492'],
-    ['NVIDIA PhysicalAI-AV (Alpamayo) dataset', 'NVIDIA']
+    ['NVIDIA PhysicalAI-AV (Alpamayo) dataset', 'NVIDIA'],
+    ['MOTR: End-to-End Multiple-Object Tracking with Transformer', 'ECCV 2022'],
+    ['StreamPETR: Exploring Object-Centric Temporal Modeling for Efficient Multi-View 3D Object Detection', 'ICCV 2023'],
+    ['ByteTrack: Multi-Object Tracking by Associating Every Detection Box', 'ECCV 2022'],
+    ['Tesla AI Day 2021 (video module: feature queue, spatial RNN)', 'Tesla, 2021']
   ]
 };

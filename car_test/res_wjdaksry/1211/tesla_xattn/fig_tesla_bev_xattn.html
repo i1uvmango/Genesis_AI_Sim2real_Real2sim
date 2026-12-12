@@ -1,0 +1,81 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/home/diglab/workspace/workspace/instant_nurec/research/plan_fig_1203/base.css">
+<style>
+.wrap{padding:26px 30px}
+.col{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.h{font-size:19px;font-weight:800;margin-bottom:2px}
+.s{font-size:13.5px;color:#666;line-height:1.5}
+.card{border:2px solid #111;border-radius:14px;padding:12px 14px;background:#fff}
+.k{background:#111;color:#fff} .k .s{color:#ccc}
+.mono{font-family:"DejaVu Sans Mono",monospace;font-size:13px}
+.img{position:relative;width:432px;height:162px;border-radius:8px;overflow:hidden}
+.img img{width:432px;height:162px;display:block}
+.hot{position:absolute;left:215.79999999999998px;top:58.8px;width:64.0px;height:51.599999999999994px;border-radius:50%;background:radial-gradient(closest-side,rgba(217,45,32,.55),rgba(217,45,32,0))}
+.bx{position:absolute;left:229.79999999999998px;top:72.0px;width:34.8px;height:26.4px;border:2px solid #d92d20;border-radius:3px}
+.th{display:flex;gap:6px} .th img{width:102px;height:38px;border-radius:4px;object-fit:cover}
+.arrow{font-size:28px;color:#444;align-self:center;padding:0 8px}
+.lbl{font-size:12px;color:#888;font-weight:700}
+.eq{font-family:"DejaVu Sans Mono",monospace;font-size:14px;background:#f4f4f4;border-radius:8px;padding:8px 10px;margin-top:6px}
+.red{color:#d92d20}
+</style></head><body><div class="wrap">
+<div class="ttl">Tesla식 BEV transformer — 입력에서 BEV map까지</div>
+<div class="sub">예시: 장면 9, 프레임 120. 정면 19 m 흰 pickup을 BEV 칸 하나가 찾아가는 과정 (붉은 영역은 설명용 그림, 실제 attention 값 아님)</div>
+<div class="row" style="align-items:flex-start;gap:0">
+
+<div class="col" style="width:460px">
+ <div class="h">① 입력 — 카메라 5대</div>
+ <div class="img"><img src="src/front.jpg"><div class="hot"></div><div class="bx"></div></div>
+ <div class="th"><img src="src/left.jpg"><img src="src/right.jpg"><img src="src/rl.jpg"><img src="src/rr.jpg"></div>
+ <div class="s">정면 · 왼쪽 · 오른쪽 · 왼쪽 뒤 · 오른쪽 뒤, 각 270×720<br>Tesla: 8대, 1280×960, 가상 카메라로 보정 후 입력</div>
+ <div class="card" style="margin-top:6px">
+  <div class="h" style="font-size:16px">② Backbone — RegNet + BiFPN</div>
+  <div class="s">카메라마다 따로 통과, stride 16 특징 사용<br><span class="mono">5 cam × 17 × 45 = 3,825 token, 각 256차원</span></div>
+ </div>
+ <div class="card k">
+  <div class="h" style="font-size:16px">K, V — 이미지 쪽 ("나는 이런 것이 보이는 화소")</div>
+  <div class="eq" style="background:#2a2a2a;color:#fff">K = W<sub>k</sub>( 특징 + PE<sub>cam</sub> )<br>V = W<sub>v</sub>( 특징 )</div>
+  <div class="s" style="margin-top:6px">특징 = 무엇이 보이는가 (차, 크기, 바닥 접지 높이)<br>PE<sub>cam</sub> = 어느 카메라의 어느 방향 화소인가 (시선 방향 + 카메라 번호)<br>V에는 위치를 넣지 않음 — 가져올 내용만</div>
+ </div>
+</div>
+
+<div class="arrow" style="margin-top:250px">→</div>
+
+<div class="col" style="width:330px">
+ <div class="h">③ Q — BEV 칸 쪽 ("나는 이 자리")</div>
+ <div class="card" style="padding:8px 6px"><svg width="280.0" height="404.0" viewBox="-34 -12 280.0 404.0" xmlns="http://www.w3.org/2000/svg"><line x1="0" y1="384.0" x2="240.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="378.0" x2="240.0" y2="378.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="372.0" x2="240.0" y2="372.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="366.0" x2="240.0" y2="366.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="360.0" x2="240.0" y2="360.0" stroke="#bbb" stroke-width="1.2"/><line x1="0" y1="354.0" x2="240.0" y2="354.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="348.0" x2="240.0" y2="348.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="342.0" x2="240.0" y2="342.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="336.0" x2="240.0" y2="336.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="330.0" x2="240.0" y2="330.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="324.0" x2="240.0" y2="324.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="318.0" x2="240.0" y2="318.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="312.0" x2="240.0" y2="312.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="306.0" x2="240.0" y2="306.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="300.0" x2="240.0" y2="300.0" stroke="#bbb" stroke-width="1.2"/><line x1="0" y1="294.0" x2="240.0" y2="294.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="288.0" x2="240.0" y2="288.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="282.0" x2="240.0" y2="282.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="276.0" x2="240.0" y2="276.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="270.0" x2="240.0" y2="270.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="264.0" x2="240.0" y2="264.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="258.0" x2="240.0" y2="258.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="252.0" x2="240.0" y2="252.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="246.0" x2="240.0" y2="246.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="240.0" x2="240.0" y2="240.0" stroke="#bbb" stroke-width="1.2"/><line x1="0" y1="234.0" x2="240.0" y2="234.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="228.0" x2="240.0" y2="228.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="222.0" x2="240.0" y2="222.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="216.0" x2="240.0" y2="216.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="210.0" x2="240.0" y2="210.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="204.0" x2="240.0" y2="204.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="198.0" x2="240.0" y2="198.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="192.0" x2="240.0" y2="192.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="186.0" x2="240.0" y2="186.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="180.0" x2="240.0" y2="180.0" stroke="#bbb" stroke-width="1.2"/><line x1="0" y1="174.0" x2="240.0" y2="174.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="168.0" x2="240.0" y2="168.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="162.0" x2="240.0" y2="162.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="156.0" x2="240.0" y2="156.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="150.0" x2="240.0" y2="150.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="144.0" x2="240.0" y2="144.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="138.0" x2="240.0" y2="138.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="132.0" x2="240.0" y2="132.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="126.0" x2="240.0" y2="126.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="120.0" x2="240.0" y2="120.0" stroke="#bbb" stroke-width="1.2"/><line x1="0" y1="114.0" x2="240.0" y2="114.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="108.0" x2="240.0" y2="108.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="102.0" x2="240.0" y2="102.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="96.0" x2="240.0" y2="96.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="90.0" x2="240.0" y2="90.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="84.0" x2="240.0" y2="84.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="78.0" x2="240.0" y2="78.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="72.0" x2="240.0" y2="72.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="66.0" x2="240.0" y2="66.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="60.0" x2="240.0" y2="60.0" stroke="#bbb" stroke-width="1.2"/><line x1="0" y1="54.0" x2="240.0" y2="54.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="48.0" x2="240.0" y2="48.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="42.0" x2="240.0" y2="42.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="36.0" x2="240.0" y2="36.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="30.0" x2="240.0" y2="30.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="24.0" x2="240.0" y2="24.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="18.0" x2="240.0" y2="18.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="12.0" x2="240.0" y2="12.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="6.0" x2="240.0" y2="6.0" stroke="#eee" stroke-width="0.6"/><line x1="0" y1="0.0" x2="240.0" y2="0.0" stroke="#bbb" stroke-width="1.2"/><line x1="240.0" y1="0" x2="240.0" y2="384.0" stroke="#bbb" stroke-width="1.2"/><line x1="234.0" y1="0" x2="234.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="228.0" y1="0" x2="228.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="222.0" y1="0" x2="222.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="216.0" y1="0" x2="216.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="210.0" y1="0" x2="210.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="204.0" y1="0" x2="204.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="198.0" y1="0" x2="198.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="192.0" y1="0" x2="192.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="186.0" y1="0" x2="186.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="180.0" y1="0" x2="180.0" y2="384.0" stroke="#bbb" stroke-width="1.2"/><line x1="174.0" y1="0" x2="174.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="168.0" y1="0" x2="168.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="162.0" y1="0" x2="162.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="156.0" y1="0" x2="156.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="150.0" y1="0" x2="150.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="144.0" y1="0" x2="144.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="138.0" y1="0" x2="138.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="132.0" y1="0" x2="132.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="126.0" y1="0" x2="126.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="120.0" y1="0" x2="120.0" y2="384.0" stroke="#bbb" stroke-width="1.2"/><line x1="114.0" y1="0" x2="114.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="108.0" y1="0" x2="108.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="102.0" y1="0" x2="102.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="96.0" y1="0" x2="96.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="90.0" y1="0" x2="90.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="84.0" y1="0" x2="84.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="78.0" y1="0" x2="78.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="72.0" y1="0" x2="72.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="66.0" y1="0" x2="66.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="60.0" y1="0" x2="60.0" y2="384.0" stroke="#bbb" stroke-width="1.2"/><line x1="54.0" y1="0" x2="54.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="48.0" y1="0" x2="48.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="42.0" y1="0" x2="42.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="36.0" y1="0" x2="36.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="30.0" y1="0" x2="30.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="24.0" y1="0" x2="24.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="18.0" y1="0" x2="18.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="12.0" y1="0" x2="12.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="6.0" y1="0" x2="6.0" y2="384.0" stroke="#eee" stroke-width="0.6"/><line x1="0.0" y1="0" x2="0.0" y2="384.0" stroke="#bbb" stroke-width="1.2"/><polygon points="120.0,240.0 -264.0802869698522,0.0 504.0802869698522,0.0" fill="#1f5fd0" opacity="0.06"/><line x1="120.0" y1="240.0" x2="153.1914893617021" y2="0.0" stroke="#d92d20" stroke-width="1.6" stroke-dasharray="5,4"/><rect x="120.0" y="210.0" width="6.0" height="6.0" fill="#d92d20" opacity="0.18" stroke="#d92d20" stroke-width="0"/><text x="132.0" y="216.0" font-size="12" fill="#d92d20" font-weight="500">10 m</text><rect x="126.0" y="180.0" width="6.0" height="6.0" fill="#d92d20" opacity="0.95" stroke="#d92d20" stroke-width="1.6"/><text x="138.0" y="186.0" font-size="12" fill="#d92d20" font-weight="800">19 m</text><rect x="132.0" y="150.0" width="6.0" height="6.0" fill="#d92d20" opacity="0.3" stroke="#d92d20" stroke-width="0"/><text x="144.0" y="156.0" font-size="12" fill="#d92d20" font-weight="500">30 m</text><rect x="138.0" y="102.0" width="6.0" height="6.0" fill="#d92d20" opacity="0.12" stroke="#d92d20" stroke-width="0"/><text x="150.0" y="108.0" font-size="12" fill="#d92d20" font-weight="500">45 m</text><rect x="117.0" y="233.0" width="6" height="12" rx="2" fill="#111"/><text x="128.0" y="258.0" font-size="12" fill="#111">자차</text><text x="-30" y="244.0" font-size="11" fill="#888">0 m</text><text x="-30" y="184.0" font-size="11" fill="#888">20 m</text><text x="-30" y="124.0" font-size="11" fill="#888">40 m</text><text x="-30" y="64.0" font-size="11" fill="#888">60 m</text><text x="-30" y="4.0" font-size="11" fill="#888">80 m</text></svg></div>
+ <div class="s">세로 −48 ~ 80 m, 가로 ±40 m · <b>2 m 칸 → 64 × 40 = 2,560 query</b><br><span class="red"><b>붉은 점선</b></span> = pickup 화소를 지나는 시선. 같은 화소를 10 · 19 · 30 · 45 m 칸이 모두 볼 수 있음</div>
+ <div class="eq">Q = MLP( PE(x, y) ⊕ 문맥 요약 )</div>
+ <div class="s">PE(x, y) = 칸 좌표의 sin·cos 인코딩<br>문맥 요약 = 카메라 전체 평균 특징 (Tesla 발표 기억, 확인 필요)</div>
+</div>
+
+<div class="arrow" style="margin-top:250px">→</div>
+
+<div class="col" style="width:360px">
+ <div class="h">④ Cross-attention</div>
+ <div class="card k">
+  <div class="eq" style="background:#2a2a2a;color:#fff">BEV[c] = Σ<sub>p</sub> softmax<sub>p</sub>( q<sub>c</sub>·k<sub>p</sub> / √d ) v<sub>p</sub></div>
+  <div class="s" style="margin-top:8px">칸 c가 3,825개 화소 전부와 점수를 매기고, 합 1로 나눠 V를 가져옴</div>
+ </div>
+ <div class="card">
+  <div class="h" style="font-size:16px">깊이가 숨어 있는 곳</div>
+  <div class="s">pickup 화소의 key = "작지 않고, 바닥이 지평선 아래 이 높이"<br>
+  → <b class="red">19 m 칸</b>의 query와 점수가 가장 높음<br>
+  → 10 · 30 · 45 m 칸은 같은 화소라도 점수가 낮음<br>
+  깊이를 출력하지 않지만, 시선 위 칸들의 가중치 분포가 곧 깊이 분포</div>
+ </div>
+ <div class="card">
+  <div class="h" style="font-size:16px">학습 신호</div>
+  <div class="s">깊이 정답 없음. BEV 위 3D 상자(미터 단위) loss만<br>→ "19 m 차는 19 m 칸으로" 가 역전파로 학습됨</div>
+ </div>
+</div>
+
+<div class="arrow" style="margin-top:250px">→</div>
+
+<div class="col" style="width:250px">
+ <div class="h">⑤ 출력 — BEV map</div>
+ <div class="card k"><div class="s" style="color:#fff"><span class="mono">128 × 64 × 40</span><br>(채널 × 세로 × 가로, 2 m 칸)</div></div>
+ <div class="s">↓ 2배 확대 → 128 × 80 (1 m 칸)</div>
+ <div class="card"><div class="s">이후는 지금 구조 그대로<br>BEV conv → ConvGRU + ego 보정 → 객체 query decoder → 상자 · 속도 · track ID</div></div>
+ <div class="s" style="margin-top:6px">거리는 칸 좌표로 읽음<br>"19 m 칸에 차" = 19 m</div>
+</div>
+
+</div></div></body></html>

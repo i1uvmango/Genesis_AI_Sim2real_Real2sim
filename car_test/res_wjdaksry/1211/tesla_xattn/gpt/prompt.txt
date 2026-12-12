@@ -1,0 +1,13 @@
+Generate ONE image with your image generation tool and save it as ./fig_tesla_bev_xattn_paper.png in the current directory. Do not write code or HTML; use image generation only.
+
+Style: a clean academic paper architecture figure (CVPR / NeurIPS style, like Fig. 2 of BEVFormer or Cross-View Transformers). White background, flat vector look, thin dark-gray outlines, muted palette (one blue for image features/keys/values, one orange for BEV queries, light gray for frozen/reused modules). Sans-serif English labels, math in italic. No gradients, no drop shadows, no rounded "card" UI boxes, no emoji, no decorative icons, no Korean text, no title banner. Landscape 16:7.
+
+Content, left to right:
+1. Input: five small camera thumbnails stacked (use the attached photos: front, left, right, rear-left, rear-right), labeled "5 cameras, 270x720 (virtual pinhole)".
+2. Backbone: one trapezoid "RegNet + BiFPN" shared by all cameras -> feature maps "stride 16, 17x45 per cam -> 3,825 tokens, d=256".
+3. Keys / values branch: "K = W_k(F + PE_cam)", "V = W_v(F)", with a small note "PE_cam: per-pixel ray direction + camera id".
+4. Query branch (below or above): a top-down BEV grid (64x40 cells, ego car in it, x forward -48..80 m, y -40..40 m, cell 2 m) -> "PE(x, y)" concatenated (circle-plus) with "context summary (mean image feature)" -> box "MLP" -> "Q: 2,560 BEV queries".
+5. Center: block "Cross-attention" with the equation BEV[c] = sum_p softmax_p(q_c . k_p / sqrt(d)) v_p. Draw one highlighted BEV cell and one camera ray through it with cells at 10, 19, 30, 45 m; the 19 m cell is highlighted as the highest attention weight. Small caption near it: "depth is implicit in attention weights".
+6. Output: "BEV features 256x64x40" -> "2x upsample" -> "128x80 (1 m)" -> gray boxes "ConvGRU (ego-warp)" -> "Track-query decoder" -> "3D boxes + IDs".
+Also a dashed gray arrow from the output back labeled "loss: offline 3D box labels (end-to-end; trains MLP, W_k, W_v)".
+Keep text minimal and legible; arrows straight and aligned.

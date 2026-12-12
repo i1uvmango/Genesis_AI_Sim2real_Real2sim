@@ -1,0 +1,14 @@
+Generate ONE image with your image generation tool and save it as ./fig_pipeline_line_a.png in the current directory. Image generation only, no code/HTML.
+
+Style: academic paper system-overview figure (CVPR/NeurIPS). White background, flat vector, thin dark-gray outlines, boxes with small corner radius, muted palette: blue = generation modules, green = Alpamayo (frozen), orange = semantic map / object tokens, light gray = data. Sans-serif English labels, few words. No gradients, no shadows, no emoji, no icons, no title banner, no panel letter. Landscape 16:7. Single diagram only.
+
+Layout, left to right:
+- Data box "Driving log: 5 cams + LiDAR" with a small thumbnail (use the attached front camera photo). TWO arrows leave this box: one to the right to STORM, one down-right to the orange object-track box. IMPORTANT: there must be NO arrow between STORM and the object-track box; the object tracks come from the driving log, not from STORM.
+- Top row: blue box "STORM (feed-forward 3DGS, static scene)" -> gray box "Novel-view render: RGB, opacity, depth" -> arrow labeled "adapter (add)" into ArtiFixer.
+- Bottom row: orange box "Object tracks: offline 3D labels (train) | Tesla-style BEV tracker (ADI, live)" -> orange token stack "Object tokens (box, class, ID, 256-d)" -> arrow labeled "cross-attention (semantic map)" into ArtiFixer.
+- Large blue box "ArtiFixer (video DiT)" -> gray box "Generated multi-cam video (dynamic actors)".
+- Green group box "Alpamayo (frozen)" containing "Vision encoder" -> "LLM" -> "Trajectory + reasoning".
+- Solid arrow from the Alpamayo group over the top back to STORM, labeled "closed loop: ego pose".
+- Dashed green arrow from the Alpamayo group under the diagram back to ArtiFixer, labeled "ruler / teacher signal".
+
+Arrows straight, orthogonal, aligned; text legible; generous spacing.

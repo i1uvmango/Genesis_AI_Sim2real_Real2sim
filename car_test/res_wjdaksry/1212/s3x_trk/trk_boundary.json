@@ -1,0 +1,56 @@
+{
+ "real": {
+  "boundary": 11.55,
+  "within": 11.82,
+  "ratio": 0.98,
+  "n": [
+   40,
+   900
+  ]
+ },
+ "s3_pub": {
+  "boundary": 6.23,
+  "within": 6.61,
+  "ratio": 0.94,
+  "n": [
+   40,
+   900
+  ]
+ },
+ "s3x_r0_base": {
+  "boundary": 8.41,
+  "within": 8.44,
+  "ratio": 1.0,
+  "n": [
+   40,
+   900
+  ]
+ },
+ "s3x_r3_x1": {
+  "boundary": 7.63,
+  "within": 7.62,
+  "ratio": 1.0,
+  "n": [
+   40,
+   900
+  ]
+ },
+ "s3x_r5_x1": {
+  "boundary": 7.82,
+  "within": 7.91,
+  "ratio": 0.99,
+  "n": [
+   40,
+   900
+  ]
+ },
+ "s3x_r6_x1": {
+  "boundary": 8.2,
+  "within": 8.23,
+  "ratio": 1.0,
+  "n": [
+   40,
+   900
+  ]
+ }
+}
