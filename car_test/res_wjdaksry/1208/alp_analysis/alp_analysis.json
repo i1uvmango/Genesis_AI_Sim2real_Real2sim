@@ -1,0 +1,171 @@
+{
+ "pca": {
+  "all_tokens": {
+   "16": 0.338,
+   "64": 0.571,
+   "128": 0.697,
+   "256": 0.813
+  },
+  "object_tokens": {
+   "16": 0.42,
+   "64": 0.663,
+   "128": 0.771,
+   "256": 0.864
+  },
+  "note": "explained variance of standardised 1152-d tokens; sampled from the 49 training clips (background 15 %)"
+ },
+ "probe": {
+  "final_photo": {
+   "person": {
+    "precision": 0.202,
+    "recall": 0.857,
+    "iou": 0.196,
+    "cells": 20012,
+    "recall_h0-32px": 0.94,
+    "recall_h32-64px": 0.863,
+    "recall_h64-999px": 0.835,
+    "recall_moving": 0.846,
+    "recall_parked": 0.919
+   },
+   "vehicle": {
+    "precision": 0.634,
+    "recall": 0.846,
+    "iou": 0.569,
+    "cells": 120669,
+    "recall_h0-32px": 0.651,
+    "recall_h32-64px": 0.875,
+    "recall_h64-999px": 0.852,
+    "recall_moving": 0.845,
+    "recall_parked": 0.846
+   },
+   "background_acc": 0.804
+  },
+  "final_render": {
+   "person": {
+    "precision": 0.261,
+    "recall": 0.549,
+    "iou": 0.215,
+    "cells": 20012,
+    "recall_h0-32px": 0.608,
+    "recall_h32-64px": 0.601,
+    "recall_h64-999px": 0.513,
+    "recall_moving": 0.522,
+    "recall_parked": 0.712
+   },
+   "vehicle": {
+    "precision": 0.617,
+    "recall": 0.834,
+    "iou": 0.55,
+    "cells": 120669,
+    "recall_h0-32px": 0.489,
+    "recall_h32-64px": 0.867,
+    "recall_h64-999px": 0.847,
+    "recall_moving": 0.819,
+    "recall_parked": 0.838
+   },
+   "background_acc": 0.861
+  },
+  "final_photo_pca64": {
+   "person": {
+    "precision": 0.186,
+    "recall": 0.808,
+    "iou": 0.178,
+    "cells": 20012,
+    "recall_h0-32px": 0.922,
+    "recall_h32-64px": 0.873,
+    "recall_h64-999px": 0.754,
+    "recall_moving": 0.794,
+    "recall_parked": 0.894
+   },
+   "vehicle": {
+    "precision": 0.664,
+    "recall": 0.743,
+    "iou": 0.539,
+    "cells": 120669,
+    "recall_h0-32px": 0.685,
+    "recall_h32-64px": 0.776,
+    "recall_h64-999px": 0.741,
+    "recall_moving": 0.787,
+    "recall_parked": 0.73
+   },
+   "background_acc": 0.826
+  },
+  "layer9_photo": {
+   "person": {
+    "precision": 0.196,
+    "recall": 0.862,
+    "iou": 0.19,
+    "cells": 6609,
+    "recall_h0-32px": 0.893,
+    "recall_h32-64px": 0.931,
+    "recall_h64-999px": 0.825,
+    "recall_moving": 0.849,
+    "recall_parked": 0.94
+   },
+   "vehicle": {
+    "precision": 0.72,
+    "recall": 0.796,
+    "iou": 0.608,
+    "cells": 40337,
+    "recall_h0-32px": 0.554,
+    "recall_h32-64px": 0.85,
+    "recall_h64-999px": 0.8,
+    "recall_moving": 0.851,
+    "recall_parked": 0.78
+   },
+   "background_acc": 0.839
+  },
+  "layer18_photo": {
+   "person": {
+    "precision": 0.183,
+    "recall": 0.868,
+    "iou": 0.178,
+    "cells": 6609,
+    "recall_h0-32px": 0.918,
+    "recall_h32-64px": 0.923,
+    "recall_h64-999px": 0.833,
+    "recall_moving": 0.854,
+    "recall_parked": 0.954
+   },
+   "vehicle": {
+    "precision": 0.684,
+    "recall": 0.831,
+    "iou": 0.6,
+    "cells": 40337,
+    "recall_h0-32px": 0.681,
+    "recall_h32-64px": 0.86,
+    "recall_h64-999px": 0.835,
+    "recall_moving": 0.835,
+    "recall_parked": 0.83
+   },
+   "background_acc": 0.812
+  },
+  "note": "layer 9 / 18 are tested on every 3rd label of the unseen clips, the final layer on all 189 labels"
+ },
+ "reid": {
+  "results": {
+   "k3": {
+    "n": 2127,
+    "mean": 0.872,
+    "chamfer": 0.855,
+    "pca64": 0.883,
+    "chance": 0.137
+   },
+   "k15": {
+    "n": 1631,
+    "mean": 0.732,
+    "chamfer": 0.703,
+    "pca64": 0.717,
+    "chance": 0.14
+   },
+   "k45": {
+    "n": 1019,
+    "mean": 0.603,
+    "chamfer": 0.537,
+    "pca64": 0.614,
+    "chance": 0.149
+   }
+  },
+  "note": "objects with both box sides >= 24 px at t and t+k, candidates = all such objects at t+k (>= 2), unseen clips, real photos"
+ }
+}

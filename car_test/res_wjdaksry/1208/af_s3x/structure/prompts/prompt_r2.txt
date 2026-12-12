@@ -1,0 +1,32 @@
+Use your image generation tool to create ONE new diagram image, then save it as ./fig_s3x_r2.png in the current directory.
+
+One image is attached: fig3.png, Fig. 3 "Transformer block" from the ArtiFixer paper (a Wan 2.1 video DiT block). Redraw the same block structure and layout, in a SIMPLE BLACK AND WHITE style:
+- white background, black text, thin black arrows, clean sans-serif font, landscape about 1800x1100, no colors, no gradients, no shadows.
+- Original paper elements stay plain white boxes with thin outline: V-Tokens (top), Layer Norm, Self-Attention, Layer Norm, Timestep -> MLP, "Linear <- Camera Rays" added at a (+) node, "Linear <- Opacity" added at a (+) node, Cross-Attention fed by "Reference Views -> V-Tokens -> PRoPE" and "Prompt -> T-Tokens", Layer Norm, FFN, the big rounded "N x" block (N = 30). Small text under the block: "base weights frozen".
+- This is NOT a ControlNet: no copied blocks, no extra transformer. Only small layers are added into the existing block.
+
+FOUR box styles only (show them in a small legend at the top right):
+1. thin outline, white = original ArtiFixer (frozen)
+2. THICK black outline (about 3x line width), white, bold text = adapter shared by all five runs R0-R4 (trained)
+3. THICK black outline with LIGHT GREY fill, bold text = new in THIS run only (trained)
+4. solid BLACK box with WHITE bold text = Alpamayo 2 vision encoder (frozen)
+
+Shared adapter (draw in EVERY figure, style 2):
+a. On the existing "Opacity" (+) node: a second box "Linear (zero-init)  256 -> 1536" whose arrow joins the SAME (+) node as the Opacity Linear.
+b. Into it, from the right: "Condition Map (person box, vehicle box, velocity, skeleton)" -> "4x4 max-pool per 16 px token" -> "256".
+c. On the Self-Attention box: a small tag "LoRA r16 (q, k, v, out)".
+
+Title at the top left, large bold: R2  Alpamayo by cross-attention (X0): added to reference V-Tokens
+Footer note at the bottom, small: trainable 22.5M = shared 17.7M + this run 4.7M. Alpamayo features dropped in 10% of training steps.
+
+RUN-SPECIFIC PART:
+CROSS-ATTENTION path X0, drawn on the LEFT side in the reference column (new boxes in style 3, encoder style 4):
+Between "V-Tokens" (left column, from Reference Views) and "PRoPE", insert a (+) node.
+Into that (+) node from the far left: "Reference Views (same photos)" -> [black box] "Alpamayo 2 vision encoder (frozen)" -> "17x45 tokens per photo (same grid as V-Tokens)" -> "LayerNorm + Linear (zero-init) 1152 -> 1536".
+After the (+) node the existing PRoPE and Cross-Attention read the sum unchanged.
+On the Cross-Attention box: a small style-3 tag "LoRA r16 on reference K, V projections".
+Small note near the (+) node: "Alpamayo tokens ride on the reference V-Tokens; existing reference branch and PRoPE reused".
+
+Keep every label legible, no overlapping text, spell every label exactly as given, do not add components that are not listed.
+
+After generating, copy the generated image file to ./fig_s3x_r2.png and print its path.

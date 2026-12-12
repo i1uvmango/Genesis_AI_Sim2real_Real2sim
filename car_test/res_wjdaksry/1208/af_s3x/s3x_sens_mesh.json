@@ -1,0 +1,67 @@
+{
+ "note": "sens: mean abs RGB difference (0..255); mesh: % of box-crop luminance spectrum at 8 / 16 px periods",
+ "sens": {
+  "pilot lr5e-5 vs lr1e-5 (yardstick)": {
+   "box": 8.69,
+   "background": 7.21
+  },
+  "s3x_r1_obj vs zero": {
+   "box": 2.89,
+   "background": 0.94
+  },
+  "s3x_r1_obj vs swap": {
+   "box": 1.07,
+   "background": 0.59
+  },
+  "s3x_r2_x0 vs zero": {
+   "box": 2.76,
+   "background": 2.78
+  },
+  "s3x_r2_x0 vs swap": {
+   "box": 1.65,
+   "background": 1.63
+  },
+  "s3x_r3_x1 vs zero": {
+   "box": 5.5,
+   "background": 4.97
+  },
+  "s3x_r3_x1 vs swap": {
+   "box": 1.48,
+   "background": 1.22
+  },
+  "s3x_r4_x1np vs zero": {
+   "box": 5.38,
+   "background": 4.72
+  },
+  "s3x_r4_x1np vs swap": {
+   "box": 1.98,
+   "background": 1.46
+  }
+ },
+ "mesh": {
+  "s3x_r0_base": [
+   5.959,
+   140
+  ],
+  "s3x_r1_obj": [
+   6.121,
+   140
+  ],
+  "s3x_r2_x0": [
+   5.952,
+   140
+  ],
+  "s3x_r3_x1": [
+   5.901,
+   140
+  ],
+  "s3x_r4_x1np": [
+   5.947,
+   140
+  ],
+  "real photo": [
+   7.642,
+   140
+  ]
+ }
+}

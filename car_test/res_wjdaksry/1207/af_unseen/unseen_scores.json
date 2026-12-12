@@ -1,0 +1,137 @@
+{
+ "scenes": [
+  "3f6c11dd-front",
+  "4e8c7918-front",
+  "b0771c7e-front",
+  "d102d1a5-front",
+  "e816da1e-front"
+ ],
+ "frames_per_run": 315,
+ "runs": {
+  "storm": {
+   "full_psnr": 16.15,
+   "box_psnr": 18.62,
+   "box_frames": 315,
+   "by_kind": {
+    "ref": 16.05,
+    "input": 16.19,
+    "other": 16.15
+   },
+   "per_scene": {
+    "3f6c11dd-front": 16.37,
+    "4e8c7918-front": 13.66,
+    "b0771c7e-front": 20.17,
+    "d102d1a5-front": 15.65,
+    "e816da1e-front": 14.89
+   },
+   "full_minus_v3_final": -0.31,
+   "full_ci95": [
+    -1.1,
+    0.41
+   ],
+   "box_minus_v3_final": -0.29,
+   "box_ci95": [
+    -1.28,
+    0.64
+   ]
+  },
+  "s1c": {
+   "full_psnr": 20.06,
+   "box_psnr": 18.08,
+   "box_frames": 315,
+   "by_kind": {
+    "ref": 19.91,
+    "input": 20.1,
+    "other": 20.07
+   },
+   "per_scene": {
+    "3f6c11dd-front": 20.11,
+    "4e8c7918-front": 20.79,
+    "b0771c7e-front": 19.36,
+    "d102d1a5-front": 19.59,
+    "e816da1e-front": 20.45
+   },
+   "full_minus_v3_final": 3.6,
+   "full_ci95": [
+    2.61,
+    4.53
+   ],
+   "box_minus_v3_final": -0.83,
+   "box_ci95": [
+    -1.9,
+    0.27
+   ]
+  },
+  "v3_final": {
+   "full_psnr": 16.46,
+   "box_psnr": 18.92,
+   "box_frames": 315,
+   "by_kind": {
+    "ref": 16.52,
+    "input": 16.4,
+    "other": 16.46
+   },
+   "per_scene": {
+    "3f6c11dd-front": 16.68,
+    "4e8c7918-front": 16.36,
+    "b0771c7e-front": 19.16,
+    "d102d1a5-front": 15.27,
+    "e816da1e-front": 14.82
+   }
+  },
+  "s1c_w06": {
+   "full_psnr": 20.2,
+   "box_psnr": 19.46,
+   "box_frames": 315,
+   "by_kind": {
+    "ref": 20.14,
+    "input": 20.22,
+    "other": 20.2
+   },
+   "per_scene": {
+    "3f6c11dd-front": 20.3,
+    "4e8c7918-front": 20.97,
+    "b0771c7e-front": 19.71,
+    "d102d1a5-front": 19.81,
+    "e816da1e-front": 20.18
+   },
+   "full_minus_v3_final": 3.74,
+   "full_ci95": [
+    2.72,
+    4.57
+   ],
+   "box_minus_v3_final": 0.54,
+   "box_ci95": [
+    -0.24,
+    1.22
+   ]
+  },
+  "s1d_w06": {
+   "full_psnr": 20.2,
+   "box_psnr": 19.56,
+   "box_frames": 315,
+   "by_kind": {
+    "ref": 20.05,
+    "input": 20.23,
+    "other": 20.21
+   },
+   "per_scene": {
+    "3f6c11dd-front": 20.16,
+    "4e8c7918-front": 20.94,
+    "b0771c7e-front": 19.87,
+    "d102d1a5-front": 19.73,
+    "e816da1e-front": 20.32
+   },
+   "full_minus_v3_final": 3.75,
+   "full_ci95": [
+    2.79,
+    4.58
+   ],
+   "box_minus_v3_final": 0.65,
+   "box_ci95": [
+    -0.06,
+    1.34
+   ]
+  }
+ }
+}

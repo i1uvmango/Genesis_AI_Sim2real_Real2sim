@@ -1,0 +1,36 @@
+Use your image generation tool to create ONE new diagram image, then save it as ./fig_trk_structure.png in the current directory.
+
+Draw a clean architecture diagram of a real-time multi-object 3D tracker, in a SIMPLE BLACK AND WHITE style:
+- white background, black text, thin black arrows, clean sans-serif font, landscape about 1900x1100, no colors, no gradients, no shadows, no 3D effects.
+- All text in English, spelled exactly as given below. Keep text short and readable.
+
+FOUR box styles only (show them in a small legend at the top right):
+1. solid BLACK box with WHITE bold text = frozen Alpamayo 2 vision encoder
+2. THICK black outline (about 3x line width), white, bold text = new tracker head (trained)
+3. thin outline, white = inputs and outputs (data)
+4. DASHED outline = next step (not built yet)
+
+Layout, left to right, one frame t:
+A. (style 3) "Front camera frame t  (720 x 272)"
+   -> B. (style 1) "Alpamayo 2 vision encoder  (frozen, 27 layers)"
+   -> C. (style 3) "Tokens 17 x 45  (final layer 1152 + layer 12 1152)"
+   -> D. (style 2) "Token projection  (LayerNorm, Linear 2304 -> 256, 2 self-attention layers)" with a small input arrow from the bottom: (style 3) "Position embedding: token (u, v) + camera ray (K, camera-to-rig)".
+D splits into two arrows:
+   E. (style 2) "Token head: score + 3D centre per token" -> (style 2) "Top 48 tokens = detect queries (new objects)"
+   and D also feeds the image-token input of the decoder (F).
+From the upper left, a second input path (previous frame):
+   (style 3) "Track queries from frame t-1  (one per object, keeps its ID)"
+   -> (style 2) "Ego-motion compensation: move reference point by velocity x dt and ego pose change; motion-aware LayerNorm"
+   -> joins the decoder.
+Above that path, a box (style 2) "Per-object memory queue: time queue (every 0.5 s, 3 slots) + space queue (every 2 m of ego travel, 3 slots)" with a small caption under it "Tesla AI Day 2021 video module, at object level", and an arrow "read by attention" into the track queries.
+F. Big rounded box (style 2) labelled "Decoder  x 4 layers  (D = 256)" containing three stacked boxes:
+   "Self-attention: detect + track queries", "Cross-attention to image tokens", "MLP + refine reference point (u, v, log depth)".
+G. To the right of F: (style 2) "Heads: class (person, vehicle), 3D centre, size, yaw, velocity, visibility (visible / occluded), 2D box".
+H. To the right of G: (style 3) "Tracks at frame t: ID + 3D box + velocity; occluded objects kept (high score, low visibility)".
+A feedback arrow from H back to the "Track queries from frame t-1" box, labelled "track queries -> frame t+1".
+I. Below H, a DASHED box (style 4): "Query embedding (256) + 3D box + ID  ->  object tokens for ArtiFixer cross-attention".
+J. Bottom left, a thin note box (style 3) titled "Training": "PhysicalAI-AV offline 3D labels (autolabels v2), 1359 clips; windows of 12 frames; objects seen in the last 3 s and still in front are supervised to persist; synthetic occlusion (mask token, 2 to 8 frames)".
+
+Title at the top left, large bold: "Alpamayo track-query tracker (real-time, causal)"
+Footer at the bottom, small: "Trained 7.87 M parameters, encoder 412.6 M frozen. RTX 4090: encoder 8.8 ms + head 5 to 8 ms per frame."
+Make sure arrows do not cross boxes, every box has exactly the arrows described, and no extra arrows.

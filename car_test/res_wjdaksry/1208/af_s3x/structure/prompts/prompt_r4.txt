@@ -1,0 +1,46 @@
+Use your image generation tool to create ONE new diagram image, then save it as ./fig_s3x_r4.png in the current directory.
+
+One image is attached: fig3.png, Fig. 3 "Transformer block" from the ArtiFixer paper (a Wan 2.1 video DiT block). Redraw the same block structure and layout, in a SIMPLE BLACK AND WHITE style:
+- white background, black text, thin black arrows, clean sans-serif font, landscape about 1800x1100, no colors, no gradients, no shadows.
+- Original paper elements stay plain white boxes with thin outline: V-Tokens (top), Layer Norm, Self-Attention, Layer Norm, Timestep -> MLP, "Linear <- Camera Rays" added at a (+) node, "Linear <- Opacity" added at a (+) node, Cross-Attention fed by "Reference Views -> V-Tokens -> PRoPE" and "Prompt -> T-Tokens", Layer Norm, FFN, the big rounded "N x" block (N = 30). Small text under the block: "base weights frozen".
+- This is NOT a ControlNet: no copied blocks, no extra transformer. Only small layers are added into the existing block.
+
+FOUR box styles only (show them in a small legend at the top right):
+1. thin outline, white = original ArtiFixer (frozen)
+2. THICK black outline (about 3x line width), white, bold text = adapter shared by all five runs R0-R4 (trained)
+3. THICK black outline with LIGHT GREY fill, bold text = new in THIS run only (trained)
+4. solid BLACK box with WHITE bold text = Alpamayo 2 vision encoder (frozen)
+
+Shared adapter (draw in EVERY figure, style 2):
+a. On the existing "Opacity" (+) node: a second box "Linear (zero-init)  256 -> 1536" whose arrow joins the SAME (+) node as the Opacity Linear.
+b. Into it, from the right: "Condition Map (person box, vehicle box, velocity, skeleton)" -> "4x4 max-pool per 16 px token" -> "256".
+c. On the Self-Attention box: a small tag "LoRA r16 (q, k, v, out)".
+
+Title at the top left, large bold: R4  Same as R3 without PRoPE
+Footer note at the bottom, small: trainable 29.8M = shared 17.7M + this run 12.1M. Alpamayo features dropped in 10% of training steps.
+
+RUN-SPECIFIC PART:
+Same as an X1 third attention branch, but WITHOUT PRoPE on the Alpamayo branch. Show the inside of the Cross-Attention box as a large dashed callout to the lower left, titled "inside Cross-Attention".
+Inside the callout, three parallel branches share one query Q:
+- branch 1 (style 1): "T-Tokens -> K, V" -> "Attention (text)"
+- branch 2 (style 1): "V-Tokens -> K, V -> PRoPE (reference cameras)" -> "Attention (reference)"; Q also goes through "PRoPE (target camera)"
+- branch 3 (style 3, NEW): "Alpamayo tokens -> LayerNorm + Linear 1152 -> 128 (shared by all 30 blocks)" -> "per block: Linear 128 -> 1536 for K (+RMSNorm), Linear 128 -> 1536 for V (zero-init)" -> "Attention (Alpamayo), plain Q, no PRoPE"
+  and next to branch 3 draw a small crossed-out box "PRoPE (removed)".
+- the three attention outputs meet at one (+) node -> "to_out (Linear)" -> back to the block.
+The Alpamayo tokens come from: "Reference Views (same photos)" -> [black box] "Alpamayo 2 vision encoder (frozen)" -> "17x45 tokens per photo".
+Small note: "no camera or position transform on the Alpamayo tokens".
+
+
+STRICT WIRING RULES (check each before saving):
+- The shared "Linear (zero-init) 256 -> 1536" arrow ends at the Opacity (+) node (the second (+) inside the N x block), NEVER at Cross-Attention.
+- The whole shared condition path (Condition Map, 4x4 max-pool per 16 px token, 256, Linear (zero-init) 256 -> 1536) and the LoRA tag use style 2 (thick outline, white, bold).
+- Only trained layers are grey (style 3). Data boxes such as "Reference photo", "Reference Views (same photos)", "17x45 tokens ..." are plain white thin boxes.
+- Inside the callout, "Q (from block's hidden tokens)" sends arrows ONLY into Attention boxes (or into the "PRoPE (target camera)" box that then feeds Attention boxes). Q never points at a token box or a K, V box.
+- Each Attention box receives exactly two inputs: a query arrow and one K, V arrow from its own source chain.
+- The three Attention outputs go to ONE (+) node, then "to_out (Linear)", then one arrow back up to the Cross-Attention box.
+QUERY WIRING for R4: Q -> "Attention (text)" directly. Q -> "Attention (Alpamayo)" directly (plain Q). Q -> "PRoPE (target camera)" -> "Attention (reference)" only.
+K, V chains: "T-Tokens -> K, V" -> "Attention (text)"; "V-Tokens -> K, V" -> "PRoPE (reference cameras)" -> "Attention (reference)"; Alpamayo chain (no PRoPE) -> "Attention (Alpamayo)".
+
+Keep every label legible, no overlapping text, spell every label exactly as given, do not add components that are not listed.
+
+After generating, copy the generated image file to ./fig_s3x_r4.png and print its path.
