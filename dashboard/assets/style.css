@@ -243,6 +243,7 @@ figcaption b { color: var(--ink); }
 .wipe .tag-l { left: 10px; } .wipe .tag-r { right: 10px; }
 
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pair + .pair { margin-top: 14px; }
 .pair img { border-radius: 6px; width: 100%; }
 .pair .cap { display: block; font-size: 13px; color: var(--muted); margin-top: 6px; }
 @media (max-width: 700px) { .pair { grid-template-columns: 1fr; } }

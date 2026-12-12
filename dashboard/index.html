@@ -139,15 +139,19 @@
 
     <section class="l-body" id="map">
       <h2>맵을 다른 시점에서</h2>
-      <p>2초 구간들을 합친 맵은 입력에 없던 시점에서도 도로와 차선이 3D로 섬. 아래는 같은 맵을 정면 카메라 위치와, 그 뒤 8 m 위 4 m의 추종 시점에서 렌더한 것임.</p>
+      <p>2초 구간들을 합친 맵은 입력에 없던 시점에서도 도로와 차선이 3D로 섬. 아래는 같은 맵을 정면 카메라 위치와, 그 뒤 8 m 위 4 m의 추종 시점에서 렌더한 것임. 티저 영상과 같은 방식으로 렌더 위에 ArtiFixer를 더하면, 그 순간보다 뒤에 찍힌 실제 사진(더 가까이서 본 앞길)까지 참조로 써서 화면이 선명해짐. 다만 ArtiFixer는 맵에 없던 것을 그려 넣을 수 있음(추종 시점 왼쪽 아래의 차).</p>
     </section>
 
     <figure class="l-page pair-fig">
       <div class="pair">
-        <div><img src="media/map_front.jpg" alt="맵 정면 렌더"><span class="cap">정면 카메라 위치</span></div>
-        <div><img src="media/map_chase.jpg" alt="맵 추종 시점 렌더"><span class="cap">뒤 8 m, 위 4 m 추종 시점</span></div>
+        <div><img src="media/map_front_v3.jpg" alt="맵 정면 렌더"><span class="cap">맵 렌더, 정면 카메라 위치</span></div>
+        <div><img src="media/map_chase_v3.jpg" alt="맵 추종 시점 렌더"><span class="cap">맵 렌더, 뒤 8 m 위 4 m 추종 시점</span></div>
       </div>
-      <figcaption><b>그림 4.</b> 같은 맵, 두 시점. 맵 PSNR 20.31, 맵을 만드는 데 20.1 s (RTX 4090 실측)</figcaption>
+      <div class="pair">
+        <div><img src="media/map_front_af.jpg" alt="맵 정면 렌더와 ArtiFixer"><span class="cap">맵 렌더 + ArtiFixer, 정면 카메라 위치</span></div>
+        <div><img src="media/map_chase_af.jpg" alt="맵 추종 시점 렌더와 ArtiFixer"><span class="cap">맵 렌더 + ArtiFixer, 추종 시점</span></div>
+      </div>
+      <figcaption><b>그림 4.</b> 같은 맵, 두 시점. 위 = 맵만, 아래 = 맵 + ArtiFixer(참조 = clip 전체의 카메라 5대 실제 사진). 맵 PSNR 20.35, 맵을 만드는 데 4.1 s, ArtiFixer 프레임당 약 280 ms (RTX 4090 실측)</figcaption>
     </figure>
 
     <section class="l-body" id="fixer">
