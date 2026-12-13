@@ -82,6 +82,13 @@
 * 기존 알파마요 비전 인코더 구조는 해상도가 낮음 &rarr; RegNet+BiFPN 으로 고해상도 정보를 학습된 비율로 weighted sum
 * 의미 분할은 비슷한 수준, **근거리 Depth 정보는 개선**
 
+
+#### 더더욱 알파마요 비전 인코더를 쓸 이유가 없음
+* 알파마요 + RegNet + BiFPN 을 12000 step 학습했지만, 알파마요 비전 인코더가 출력이 낮아서 대부분의 loss를 가져감(보정값 수준)
+* 알파마요 인코더는 **LLM 입력용**으로 token 을 적게 쓰도록 설계됨 
+  * 경로 계획에 필요한 정보 위주, 픽셀 단위 위치 · 깊이는 우선순위가 아님
+
+
 ### 6. tracker가 필요한 이유 — 라벨이 없는 곳(closed loop sim)
 
 - 라벨이 없는 곳 (ADI, 실시간) 에서도 그 token 을 만들어야 하기 때문임
@@ -96,6 +103,8 @@
 
 ![](../../res_wjdaksry/1212/s3x_trk/1_compare_5.mp4)
 
+https://github.com/user-attachments/assets/91fcd934-03b9-4c08-8d05-e712a6a5a21f
+
 > 빨간 테두리 = 사람 상자, 초록 = 차량 상자
 
 ![](../../res_wjdaksry/1212/s3x_trk/fig_artifixer_trkfeat_xattn_v5.png)
@@ -105,6 +114,8 @@
 ### 8. semantic layer 영상 — tracker 갈래가 읽는 특징
 
 ![](../../res_wjdaksry/1212/s3x_trk/2_semantic_layer.mp4)
+
+https://github.com/user-attachments/assets/8b3f64f1-92c5-4ee1-bfc3-1df0d80a1b9b
 
 - 영상: 위 줄 실제 사진 / 상자 조건 map, 아래 줄 bev (17 × 45) / bev_a (34 × 90). 특징을 PCA 로 3색, 장면마다 색 기준 고정
 - 색이 주로 나누는 것은 바닥 · 가까운 큰 차 · 트럭 → 깊이와 큰 물체 위주

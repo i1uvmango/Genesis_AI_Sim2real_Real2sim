@@ -324,6 +324,75 @@
     0.02,
     0.15
    ]
+  },
+  "s3x_r9_trk_ne_3v": {
+   "full_psnr": 22.42,
+   "box_psnr": 20.72,
+   "box_frames": 945,
+   "by_kind": {
+    "ref": 22.52,
+    "input": 22.5,
+    "other": 22.4
+   },
+   "per_scene": {
+    "3f6c11dd-front": 23.16,
+    "4e8c7918-front": 22.32,
+    "b0771c7e-front": 20.06,
+    "d102d1a5-front": 22.2,
+    "e816da1e-front": 24.38
+   },
+   "masked_psnr": 23.67,
+   "bg_psnr": 24.17,
+   "box_by_kind": {
+    "ref": 20.94,
+    "input": 20.84,
+    "other": 20.68
+   },
+   "per_scene_box": {
+    "3f6c11dd-front": 20.48,
+    "4e8c7918-front": 22.25,
+    "b0771c7e-front": 19.76,
+    "d102d1a5-front": 17.82,
+    "e816da1e-front": 23.29
+   },
+   "per_scene_masked": {
+    "3f6c11dd-front": 23.62,
+    "4e8c7918-front": 24.85,
+    "b0771c7e-front": 21.35,
+    "d102d1a5-front": 22.84,
+    "e816da1e-front": 25.7
+   },
+   "masked_scene_mean": 23.67,
+   "masked_minus_s3x_r0_base_3v_scene": 0.04,
+   "masked_ci95_scene": [
+    -0.03,
+    0.11
+   ],
+   "masked_scenes_better": "4/5",
+   "bg_scene_mean": 24.17,
+   "bg_minus_s3x_r0_base_3v_scene": 0.06,
+   "bg_ci95_scene": [
+    -0.02,
+    0.12
+   ],
+   "bg_scenes_better": "4/5",
+   "box_scene_mean": 20.72,
+   "box_minus_s3x_r0_base_3v_scene": -0.03,
+   "box_ci95_scene": [
+    -0.13,
+    0.05
+   ],
+   "box_scenes_better": "2/5",
+   "full_minus_s3x_r0_base_3v": 0.06,
+   "full_ci95": [
+    0.02,
+    0.09
+   ],
+   "box_minus_s3x_r0_base_3v": -0.03,
+   "box_ci95": [
+    -0.1,
+    0.02
+   ]
   }
  }
 }

@@ -600,6 +600,213 @@
     0.1,
     0.22
    ]
+  },
+  "s3x_r9_trk_ne": {
+   "full_psnr": 21.48,
+   "box_psnr": 20.73,
+   "box_frames": 945,
+   "by_kind": {
+    "ref": 21.49,
+    "input": 21.48,
+    "other": 21.48
+   },
+   "per_scene": {
+    "3f6c11dd-front": 22.3,
+    "4e8c7918-front": 21.15,
+    "b0771c7e-front": 19.95,
+    "d102d1a5-front": 21.1,
+    "e816da1e-front": 22.89
+   },
+   "masked_psnr": 22.3,
+   "bg_psnr": 22.51,
+   "box_by_kind": {
+    "ref": 20.85,
+    "input": 20.79,
+    "other": 20.71
+   },
+   "per_scene_box": {
+    "3f6c11dd-front": 21.21,
+    "4e8c7918-front": 21.18,
+    "b0771c7e-front": 20.69,
+    "d102d1a5-front": 18.32,
+    "e816da1e-front": 22.24
+   },
+   "per_scene_masked": {
+    "3f6c11dd-front": 22.82,
+    "4e8c7918-front": 22.57,
+    "b0771c7e-front": 21.34,
+    "d102d1a5-front": 21.39,
+    "e816da1e-front": 23.36
+   },
+   "masked_scene_mean": 22.3,
+   "masked_minus_s3x_r0_base_scene": 0.06,
+   "masked_ci95_scene": [
+    0.02,
+    0.1
+   ],
+   "masked_scenes_better": "5/5",
+   "bg_scene_mean": 22.51,
+   "bg_minus_s3x_r0_base_scene": 0.06,
+   "bg_ci95_scene": [
+    0.02,
+    0.12
+   ],
+   "bg_scenes_better": "5/5",
+   "box_scene_mean": 20.73,
+   "box_minus_s3x_r0_base_scene": 0.07,
+   "box_ci95_scene": [
+    0.03,
+    0.11
+   ],
+   "box_scenes_better": "5/5",
+   "full_minus_s3x_r0_base": 0.08,
+   "full_ci95": [
+    0.04,
+    0.12
+   ],
+   "box_minus_s3x_r0_base": 0.07,
+   "box_ci95": [
+    0.02,
+    0.11
+   ]
+  },
+  "s3x_r9_trk_ne_zero": {
+   "full_psnr": 21.21,
+   "box_psnr": 20.73,
+   "box_frames": 945,
+   "by_kind": {
+    "ref": 21.24,
+    "input": 21.22,
+    "other": 21.21
+   },
+   "per_scene": {
+    "3f6c11dd-front": 21.97,
+    "4e8c7918-front": 20.84,
+    "b0771c7e-front": 19.98,
+    "d102d1a5-front": 20.57,
+    "e816da1e-front": 22.69
+   },
+   "masked_psnr": 21.99,
+   "bg_psnr": 22.16,
+   "box_by_kind": {
+    "ref": 20.88,
+    "input": 20.79,
+    "other": 20.71
+   },
+   "per_scene_box": {
+    "3f6c11dd-front": 21.41,
+    "4e8c7918-front": 21.16,
+    "b0771c7e-front": 20.81,
+    "d102d1a5-front": 18.2,
+    "e816da1e-front": 22.08
+   },
+   "per_scene_masked": {
+    "3f6c11dd-front": 22.6,
+    "4e8c7918-front": 22.12,
+    "b0771c7e-front": 21.26,
+    "d102d1a5-front": 20.82,
+    "e816da1e-front": 23.15
+   },
+   "masked_scene_mean": 21.99,
+   "masked_minus_s3x_r0_base_scene": -0.25,
+   "masked_ci95_scene": [
+    -0.36,
+    -0.14
+   ],
+   "masked_scenes_better": "0/5",
+   "bg_scene_mean": 22.16,
+   "bg_minus_s3x_r0_base_scene": -0.29,
+   "bg_ci95_scene": [
+    -0.42,
+    -0.16
+   ],
+   "bg_scenes_better": "0/5",
+   "box_scene_mean": 20.73,
+   "box_minus_s3x_r0_base_scene": 0.07,
+   "box_ci95_scene": [
+    -0.05,
+    0.22
+   ],
+   "box_scenes_better": "3/5",
+   "full_minus_s3x_r0_base": -0.19,
+   "full_ci95": [
+    -0.25,
+    -0.12
+   ],
+   "box_minus_s3x_r0_base": 0.07,
+   "box_ci95": [
+    -0.0,
+    0.15
+   ]
+  },
+  "s3x_r9_trk_ne_swap": {
+   "full_psnr": 21.48,
+   "box_psnr": 20.72,
+   "box_frames": 945,
+   "by_kind": {
+    "ref": 21.49,
+    "input": 21.49,
+    "other": 21.48
+   },
+   "per_scene": {
+    "3f6c11dd-front": 22.31,
+    "4e8c7918-front": 21.16,
+    "b0771c7e-front": 19.95,
+    "d102d1a5-front": 21.09,
+    "e816da1e-front": 22.88
+   },
+   "masked_psnr": 22.29,
+   "bg_psnr": 22.51,
+   "box_by_kind": {
+    "ref": 20.85,
+    "input": 20.79,
+    "other": 20.7
+   },
+   "per_scene_box": {
+    "3f6c11dd-front": 21.18,
+    "4e8c7918-front": 21.19,
+    "b0771c7e-front": 20.68,
+    "d102d1a5-front": 18.31,
+    "e816da1e-front": 22.24
+   },
+   "per_scene_masked": {
+    "3f6c11dd-front": 22.83,
+    "4e8c7918-front": 22.58,
+    "b0771c7e-front": 21.33,
+    "d102d1a5-front": 21.36,
+    "e816da1e-front": 23.35
+   },
+   "masked_scene_mean": 22.29,
+   "masked_minus_s3x_r0_base_scene": 0.06,
+   "masked_ci95_scene": [
+    0.02,
+    0.09
+   ],
+   "masked_scenes_better": "5/5",
+   "bg_scene_mean": 22.51,
+   "bg_minus_s3x_r0_base_scene": 0.06,
+   "bg_ci95_scene": [
+    0.01,
+    0.1
+   ],
+   "bg_scenes_better": "4/5",
+   "box_scene_mean": 20.72,
+   "box_minus_s3x_r0_base_scene": 0.06,
+   "box_ci95_scene": [
+    0.03,
+    0.09
+   ],
+   "box_scenes_better": "5/5",
+   "full_minus_s3x_r0_base": 0.08,
+   "full_ci95": [
+    0.04,
+    0.12
+   ],
+   "box_minus_s3x_r0_base": 0.06,
+   "box_ci95": [
+    0.02,
+    0.1
+   ]
   }
  }
 }

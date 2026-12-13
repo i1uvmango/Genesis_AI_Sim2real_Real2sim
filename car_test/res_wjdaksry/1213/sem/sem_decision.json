@@ -1,0 +1,11 @@
+{
+ "good": false,
+ "box_vs_r0": 0.02,
+ "box_ci95_vs_r0": [
+  -0.05,
+  0.11
+ ],
+ "box_normal_minus_zero": -0.03,
+ "full_vs_r0": -0.02,
+ "rule": "good if (box sem - r0 >= 0.05 and CI low > 0) or (box normal - zero >= 0.10)"
+}
