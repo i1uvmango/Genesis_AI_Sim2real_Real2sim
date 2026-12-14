@@ -151,6 +151,67 @@ https://github.com/user-attachments/assets/91fcd934-03b9-4c08-8d05-e712a6a5a21f
 ![](../../res_wjdaksry/1213/tele_video/tele_view_3f6c11dd.mp4)
 
 
+#### 4-1. 망원을 tracker 에 넣으니 먼 차를 잡음
+
+```
+before: 카메라 5대 → 알파마요 인코더 → BEV map → tracker
+after : 카메라 5대 + 망원 30° → 알파마요 인코더 → BEV map (망원도 같이 올림) → tracker
+```
+
+| 망원 시야 거리 | recall before → after | 차량 recall | 사람 recall |
+|---|---|---|---|
+| 0~20 m | 0.623 → 0.592 | 0.658 → 0.590 | 0.482 → **0.602** |
+| 20~40 m | 0.483 → 0.457 | 0.691 → 0.652 | 0.152 → 0.146 |
+| 40~80 m | 0.045 → **0.133** | 0.095 → **0.279** | 0.001 → 0.004 |
+
+- 먼 차량을 약 3배 더 찾음 (40~80 m 차량 recall 0.095 → 0.279)
+- 먼 사람은 망원을 써도 거의 못 찾음
+- 40~80 m MOTA 는 −0.105 → −0.122 — 찾는 수가 늘어난 만큼 오검출도 늘어남
+- 같은 학습 step·데이터로 두 모델을 1번씩 학습, 평가 장면 5개 기준
+
+**장면 8 · 밀집 도심** — 12/10 영상에서 13초쯤 앞쪽 먼 차량을 못 잡던 장면
+
+![](../../res_wjdaksry/1214/tele_trk/tele_trk_b0771c7e.mp4)
+
+https://github.com/user-attachments/assets/32e349c5-077e-4c5a-8b37-b7cf0dd92da5
+
+- 위 줄: 정면 + before 상자 / 정면 + after 상자 / 망원 + after 상자
+- 아래 줄: 정답 라벨 / before / after BEV, 주황 선 = 망원 시야, 호 = 40 m · 80 m
+- 13초쯤 before 는 앞쪽 먼 차량 줄이 비어 있고, after 는 망원 시야 안의 차들을 잡음
+- 망원 시야 40~80 m 라벨 누적 1589개 중 before 120 / after 374
+
+**장면 9 · 간선도로**
+
+![](../../res_wjdaksry/1214/tele_trk/tele_trk_3f6c11dd.mp4)
+
+https://github.com/user-attachments/assets/817ddf13-d079-45ad-8796-46944a3c657d
+
+- 망원 시야 40~80 m 라벨 누적 164개 중 before 19 / after 44
+
+<details>
+<summary><b>나머지 장면 3개</b> — 먼 라벨을 before · after 모두 거의 못 찾음 (펼치기)</summary>
+
+**장면 13 · 맑은 도심 횡단보도** — 139개 중 before 0 / after 0
+
+![](../../res_wjdaksry/1214/tele_trk/tele_trk_d102d1a5.mp4)
+
+https://github.com/user-attachments/assets/b1be7571-5b46-4cd7-99ab-76f17e592f1d
+
+**장면 14 · 흐린 마트 주차장** — 358개 중 before 0 / after 0
+
+![](../../res_wjdaksry/1214/tele_trk/tele_trk_e816da1e.mp4)
+
+https://github.com/user-attachments/assets/26c55915-7ef3-4397-b283-f1a83ffcb81e
+
+**장면 15 · 고층 빌딩 도심** — 868개 중 before 2 / after 1
+
+![](../../res_wjdaksry/1214/tele_trk/tele_trk_4e8c7918.mp4)
+
+https://github.com/user-attachments/assets/f8432987-0ccd-4aa6-8aa3-75251f5a9434
+
+</details>
+
+
 ### 5. 정보 정합(현재 막혀있는 부분)
 - 알파마요 : LLM
 - tesla : BEV map &rarr; 현재는 endtoend(Model 구조)
