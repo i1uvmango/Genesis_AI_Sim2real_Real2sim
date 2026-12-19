@@ -40,8 +40,11 @@
   $('#brand-title').textContent = S.meta.title;
   const side = $('#side');
   $('#side-toggle').addEventListener('click', () => side.classList.toggle('open'));
+  // every report of the date, not only the first one; each title opens the date page at that report
   $('#recent').innerHTML = dates.slice(0, 12).map(d =>
-    `<a href="#/d/${d}" data-d="${d}"><span class="rd">${md(d)}</span>${esc(byDate[d][0].title.split(':')[0])}</a>`).join('');
+    `<div class="rg"><a class="rd" href="#/d/${d}" data-d="${d}">${md(d)}</a>` +
+    byDate[d].map((x, k) => `<a class="rdoc" href="#/d/${d}/${k}" data-d="${d}" data-k="${k}">${esc(x.title.split(':')[0])}</a>`).join('') +
+    '</div>').join('');
 
   /* ---------- tooltip ---------- */
   const tip = $('#tip');
@@ -133,7 +136,7 @@
           const k = iso(d), list = byDate[k] || [];
           const cls = ['day', list.length ? 'has' : 'empty', k === selected ? 'sel' : ''].join(' ');
           const inner = `<div class="dw">${WD[d.getDay()]}</div><div class="dn">${d.getMonth() + 1}.${String(d.getDate()).padStart(2, '0')}</div>
-            ${list.length ? `<div class="dc">문서 ${list.length}개</div><div class="dt">${list.slice(0, 2).map(x => `<span>${esc(x.title)}</span>`).join('')}</div>` : '<div class="dc">기록 없음</div>'}`;
+            ${list.length ? `<div class="dc">문서 ${list.length}개</div><div class="dt">${list.map(x => `<span>${esc(x.title)}</span>`).join('')}</div>` : '<div class="dc">기록 없음</div>'}`;
           return list.length ? `<a class="${cls}" href="#/d/${k}">${inner}</a>` : `<div class="${cls}">${inner}</div>`;
         }).join('')}</div>`;
       $$('.wk-nav', host).forEach(b => b.addEventListener('click', () => { start = addDays(start, +b.dataset.step); draw(); }));
@@ -479,13 +482,31 @@
   };
 
   /* ---------- router ---------- */
+  let shown;  // date page currently rendered (null = home), so moving between reports of one date only scrolls
+  // keep a report at the top while images and diagrams above it are still loading (they push it down);
+  // stops after 8 s or as soon as the reader scrolls, clicks or types
+  let unpin = null;
+  const USER = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+  const pinTo = el => {
+    if (unpin) unpin();
+    const go = () => scrollTo({ top: el.getBoundingClientRect().top + scrollY - 24, behavior: 'instant' });
+    const ro = new ResizeObserver(go), stop = () => unpin && unpin(), t = setTimeout(stop, 8000);
+    unpin = () => { ro.disconnect(); clearTimeout(t); USER.forEach(e => removeEventListener(e, stop)); unpin = null; };
+    USER.forEach(e => addEventListener(e, stop, { passive: true }));
+    ro.observe($('#docs'));
+    go();
+  };
   const route = () => {
-    const m = location.hash.match(/^#\/d\/(\d{4}-\d{2}-\d{2})/);
+    if (unpin) unpin();
+    const m = location.hash.match(/^#\/d\/(\d{4}-\d{2}-\d{2})(?:\/(\d+))?/);
     hideTip();
-    if (m) renderDate(m[1]); else renderHome();
-    $$('#recent a').forEach(a => a.classList.toggle('on', !!m && a.dataset.d === m[1]));
+    const d = m ? m[1] : null, k = m && m[2] != null ? m[2] : null;
+    if (d !== shown) { if (d) renderDate(d); else renderHome(); shown = d; }
+    $$('#recent a.rd').forEach(a => a.classList.toggle('on', a.dataset.d === d));
+    $$('#recent a.rdoc').forEach(a => a.classList.toggle('on', a.dataset.d === d && a.dataset.k === k));
     side.classList.remove('open');
-    scrollTo(0, 0);
+    const t = k != null && document.getElementById(`doc${k}`);
+    if (t) pinTo(t); else scrollTo(0, 0);
     spy();
   };
   addEventListener('hashchange', route);
