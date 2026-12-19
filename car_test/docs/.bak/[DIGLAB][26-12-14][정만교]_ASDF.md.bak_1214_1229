@@ -1,0 +1,13 @@
+
+## 요약
+**지난 문제**
+- 3D tracker 정보 정합 layer의 부재
+
+**피드백**
+- 알파마요 라벨링 된 groundtruth를 사용해서 되는지 먼저 확인
+- artifixer 1단계 teacher model 부터 finetuning하여 결과 확인할 것
+
+**결과**
+
+
+---

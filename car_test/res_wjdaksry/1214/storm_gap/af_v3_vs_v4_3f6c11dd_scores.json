@@ -1,0 +1,20 @@
+{
+ "storm_v3": {
+  "full": 20.87,
+  "gap": 18.93
+ },
+ "storm_v4": {
+  "full": 23.31,
+  "gap": 24.7
+ },
+ "af_v3": {
+  "full": 18.37,
+  "gap": 18.97
+ },
+ "af_v4": {
+  "full": 19.21,
+  "gap": 21.27
+ },
+ "labels_scored": 151,
+ "clip": "3f6c11dd"
+}

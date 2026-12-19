@@ -1,0 +1,43 @@
+{
+ "3f6c11dd": {
+  "v3_full": 20.89,
+  "v4_full": 23.22,
+  "v3_gap": 18.94,
+  "v4_gap": 24.46,
+  "labels_scored": 160
+ },
+ "4e8c7918": {
+  "v3_full": 13.09,
+  "v4_full": 21.57,
+  "v3_gap": 7.59,
+  "v4_gap": 23.39,
+  "labels_scored": 160
+ },
+ "b0771c7e": {
+  "v3_full": 21.67,
+  "v4_full": 22.32,
+  "v3_gap": 20.84,
+  "v4_gap": 22.76,
+  "labels_scored": 160
+ },
+ "d102d1a5": {
+  "v3_full": 15.48,
+  "v4_full": 21.52,
+  "v3_gap": 11.13,
+  "v4_gap": 21.87,
+  "labels_scored": 160
+ },
+ "e816da1e": {
+  "v3_full": 15.38,
+  "v4_full": 23.06,
+  "v3_gap": 9.84,
+  "v4_gap": 23.29,
+  "labels_scored": 160
+ },
+ "mean": {
+  "v3_full": 17.3,
+  "v4_full": 22.34,
+  "v3_gap": 13.67,
+  "v4_gap": 23.15
+ }
+}
