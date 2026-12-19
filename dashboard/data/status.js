@@ -3,11 +3,7 @@
 window.STATUS = {
   meta: {
     title: 'Real Drive to Closed-Loop Scene',
-    subtitle: '실제 주행 기록 20초를 몇 초 만에 3D 맵으로 만들고, 그 맵에서 주행 모델을 폐루프로 시험하기 위한 연구 기록',
-    author: '정만교',
-    affiliation: 'DIGLAB',
-    updated: '2026-12-01',
-    stage: 'STORM 맵과 보정 모델 비교'
+    subtitle: '실제 주행 기록 20초를 몇 초 만에 3D 맵으로 만들고, 그 맵에서 주행 모델을 폐루프로 시험하기 위한 연구 기록'
   },
 
   // 티저 영상 위에 겹쳐 보이는 설명 (영상 파일에는 글씨 없음). t = 시작 시각(s)

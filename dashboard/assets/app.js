@@ -51,6 +51,45 @@
     byDate[d].map(x => `<a class="rdoc" href="${docHref(x)}">${esc(x.title.split(':')[0])}</a>`).join('') +
     '</div>').join('');
 
+  /* ---------- pull to refresh (touch only): at the very top, drag down and let go past the mark to reload ---------- */
+  {
+    const ptr = document.createElement('div');
+    ptr.className = 'ptr'; ptr.setAttribute('aria-hidden', 'true');
+    ptr.innerHTML = '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>';
+    document.body.appendChild(ptr);
+    const icon = ptr.firstChild, MARK = 64;   // spinner travel (px) needed to reload = finger drag of about 130 px
+    let y0 = null, x0 = 0, pulling = false, pull = 0, busy = false;
+    const set = d => {
+      pull = d;
+      ptr.style.transform = `translate(-50%, ${Math.min(d, MARK * 1.5) - 48}px)`;
+      ptr.style.opacity = Math.min(1, d / 32);
+      icon.style.transform = `rotate(${d * 4}deg)`;
+      ptr.classList.toggle('ready', d >= MARK);
+    };
+    addEventListener('touchstart', e => {
+      y0 = null;
+      if (busy || e.touches.length !== 1 || scrollY > 0 || side.classList.contains('open')) return;
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; pulling = false;
+    }, { passive: true });
+    addEventListener('touchmove', e => {
+      if (y0 == null) return;
+      const dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
+      if (!pulling) {
+        if (Math.hypot(dx, dy) < 10) return;
+        if (dy <= 0 || Math.abs(dx) > dy || scrollY > 0) { y0 = null; return; }   // scrolling up or swiping sideways (week strip, tabs)
+        pulling = true; ptr.classList.add('drag');
+      }
+      set(Math.max(0, dy * 0.5));   // the spinner follows at half the finger speed
+    }, { passive: true });
+    const end = () => {
+      if (y0 == null || !pulling) { y0 = null; return; }
+      y0 = null; pulling = false; ptr.classList.remove('drag');
+      if (pull >= MARK) { busy = true; icon.style.transform = ''; ptr.classList.add('spin'); location.reload(); }
+      else set(0);
+    };
+    addEventListener('touchend', end); addEventListener('touchcancel', end);
+  }
+
   /* ---------- tooltip ---------- */
   const tip = $('#tip');
   const showTip = (html, ev) => {
@@ -289,10 +328,6 @@
     const M = S.meta;
     $('#title').textContent = M.title;
     $('#subtitle').textContent = M.subtitle;
-    $('#by-author').textContent = M.author;
-    $('#by-aff').textContent = M.affiliation;
-    $('#by-updated').textContent = M.updated;
-    $('#by-stage').textContent = M.stage;
     week($('[data-week]', app), null);
 
     /* recap: the latest five reports' own summaries, one at a time (index 0 = newest) */
