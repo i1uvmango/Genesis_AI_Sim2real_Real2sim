@@ -23,6 +23,11 @@
   const dates = Object.keys(byDate).sort().reverse();
   const latest = dates[0] || iso(new Date());
   const byPath = Object.fromEntries(G.docs.map(d => [d.path, d]));
+  // link to one report (a doc, or {date, k}): its own view when its date has several reports, else the date page
+  const docHref = doc => {
+    const l = byDate[doc.date] || [], j = doc.k != null ? +doc.k : l.indexOf(doc);
+    return l.length > 1 && l[j] ? `#/d/${doc.date}/${j}` : `#/d/${doc.date}`;
+  };
   const LOCAL = location.protocol === 'file:';
   const RAW = `https://raw.githubusercontent.com/${G.repo}/${G.branch}/`;
   const BLOB = `https://github.com/${G.repo}/blob/${G.branch}/`;
@@ -40,10 +45,10 @@
   $('#brand-title').textContent = S.meta.title;
   const side = $('#side');
   $('#side-toggle').addEventListener('click', () => side.classList.toggle('open'));
-  // every report of the date, not only the first one; each title opens the date page at that report
+  // every report of the date, not only the first one; each title opens that report
   $('#recent').innerHTML = dates.slice(0, 12).map(d =>
     `<div class="rg"><a class="rd" href="#/d/${d}" data-d="${d}">${md(d)}</a>` +
-    byDate[d].map((x, k) => `<a class="rdoc" href="#/d/${d}/${k}" data-d="${d}" data-k="${k}">${esc(x.title.split(':')[0])}</a>`).join('') +
+    byDate[d].map(x => `<a class="rdoc" href="${docHref(x)}">${esc(x.title.split(':')[0])}</a>`).join('') +
     '</div>').join('');
 
   /* ---------- tooltip ---------- */
@@ -141,6 +146,9 @@
         }).join('')}</div>`;
       $$('.wk-nav', host).forEach(b => b.addEventListener('click', () => { start = addDays(start, +b.dataset.step); draw(); }));
       $('.wk-latest', host).addEventListener('click', () => { start = monday(parse(latest)); draw(); });
+      // narrow screens scroll the week sideways: bring the selected day into view
+      const wd = $('.week-days', host), sd = $('.day.sel', wd);
+      if (sd) { const over = sd.getBoundingClientRect().right - wd.getBoundingClientRect().right; if (over > 0) wd.scrollLeft += over + 8; }
     };
     draw();
   };
@@ -151,7 +159,7 @@
   const fixRepo = box => $$('[src^="@repo/"], [href^="@repo/"]', box).forEach(el => {
     const attr = el.hasAttribute('src') ? 'src' : 'href';
     const p = el.getAttribute(attr).slice(6), path = decodeURIComponent(p.split('#')[0]);
-    if (attr === 'href' && /\.md$/i.test(path) && byPath[path]) { el.setAttribute('href', `#/d/${byPath[path].date}`); return; }
+    if (attr === 'href' && /\.md$/i.test(path) && byPath[path]) { el.setAttribute('href', docHref(byPath[path])); return; }
     el.setAttribute(attr, isMedia(p) || LOCAL ? assetUrl(p) : BLOB + p);
     if (attr === 'href') el.target = '_blank';
   });
@@ -163,11 +171,11 @@
       ? `<div class="now-col ${cls}"><h4>${title}</h4><ul>${items.map(i => `<li>${inline(i)}</li>`).join('')}</ul></div>` : '';
     const cols = (compact ? '' : col('doing', '결과', r.result)) + col('open', '미해결', r.open) + col('decide', '판단 필요', r.decide) + col('next', 'Next step', r.next);
     const raw = !cols && r.raw && window.marked ? `<div class="md-body recap-raw">${marked.parse(tilde(r.raw), { gfm: true })}</div>` : '';
-    return `<div class="recap-head"><span class="recap-date">${md(doc.date)}</span><a class="recap-title" href="#/d/${doc.date}">${esc(doc.title)}</a></div>
+    return `<div class="recap-head"><span class="recap-date">${md(doc.date)}</span><a class="recap-title" href="${docHref(doc)}">${esc(doc.title)}</a></div>
       ${doc.summary ? `<p class="recap-sum">${inline(doc.summary)}</p>` : ''}
       ${r.easy && r.easy.length ? `<p class="recap-easy"><b>쉽게 말하면</b> ${inline(r.easy.join(' '))}</p>` : ''}
       ${cols ? `<div class="now recap-cols">${cols}</div>` : raw || '<p class="small">이 보고서에는 요약 블록이 없음.</p>'}
-      <a class="recap-more" href="#/d/${doc.date}">전체 문서 보기</a>`;
+      <a class="recap-more" href="${docHref(doc)}">전체 문서 보기</a>`;
   };
   const renderMd = (text, prefix) => {
     const box = document.createElement('div');
@@ -218,36 +226,53 @@
   }));
 
   /* ---------- date page ---------- */
-  const renderDate = d => {
+  // A date with one report shows it. A date with several shows a card per report (#/d/date); picking one shows
+  // that report alone (#/d/date/k) under a bar that stays at the top: back to the cards, and the other reports.
+  const kindName = doc => doc.kind === 'tech' ? '기술 문서' : '보고서';
+  const renderDate = (d, k) => {
     const app = $('#app'), list = byDate[d] || [], day = parse(d);
     const i = dates.indexOf(d), older = dates[i + 1], newer = dates[i - 1];
+    const pick = list.length > 1 && k == null, one = list.length > 1 && list[k] ? +k : null;
     app.innerHTML = `
       <section class="grid week-sec"><div class="l-page week" data-week></div></section>
-      <header class="grid date-head"><div class="l-body">
+      ${one != null ? `<div class="grid doc-bar"><div class="l-page doc-bar-row">
+        <a class="back" href="#/d/${d}">← <span class="bk-long">${md(d)} </span>문서 목록</a>
+        <nav class="doc-tabs" aria-label="이날의 다른 문서">${list.map((x, j) =>
+          `<a href="#/d/${d}/${j}" class="${j === one ? 'on' : ''}" title="${esc(x.title)}">${esc(x.title.split(':')[0])}</a>`).join('')}</nav>
+      </div></div>` : `<header class="grid date-head"><div class="l-body">
         <p class="kicker">기록</p>
         <h1>${day.getFullYear()}년 ${md(d)} ${WD[day.getDay()]}요일</h1>
-        <p class="subtitle">${list.length ? `문서 ${list.length}개` : '이날의 기록이 없음'}</p>
-      </div></header>
-      <main class="grid docs" id="docs"></main>
+        <p class="subtitle">${list.length ? `문서 ${list.length}개${pick ? ' — 볼 문서를 고르세요' : ''}` : '이날의 기록이 없음'}</p>
+      </div></header>`}
+      <main class="grid docs${one != null ? ' solo' : ''}" id="docs"></main>
       <nav class="grid pager"><div class="l-body pager-row">
         ${older ? `<a href="#/d/${older}" class="pg old"><span>이전 기록</span>${md(older)}</a>` : '<span></span>'}
         ${newer ? `<a href="#/d/${newer}" class="pg new"><span>다음 기록</span>${md(newer)}</a>` : '<span></span>'}
       </div></nav>`;
     week($('[data-week]', app), d);
-    if (older) {
+    if (older && one == null) {
       const box = document.createElement('details'); box.className = 'l-body prev-recap';
       box.innerHTML = `<summary><b>지난 기록 Recap</b> ${md(older)}, 문서 ${byDate[older].length}개</summary>` + byDate[older].map(x => `<div class="recap-card">${recapHtml(x, true)}</div>`).join('');
       fixRepo(box); $('#docs').appendChild(box);
     }
     const toc = [];
-    list.forEach((doc, k) => {
+    if (pick) {
+      const cards = document.createElement('div'); cards.className = 'l-page pick';
+      cards.innerHTML = list.map((x, j) => `<a class="pick-card" href="#/d/${d}/${j}">
+        <span class="doc-kind">${kindName(x)}</span><h3>${esc(x.title)}</h3>
+        ${x.summary ? `<p>${inline(x.summary)}</p>` : ''}
+        <span class="pick-file">${esc(x.path.split('/').pop())}</span><span class="pick-go">문서 보기 →</span></a>`).join('');
+      $('#docs').appendChild(cards);
+      $$('.pick-card', cards).forEach((c, j) => toc.push({ el: c, text: list[j].title.split(':')[0], lv: 1 }));
+    }
+    (pick ? [] : one != null ? [[list[one], one]] : list.map((x, j) => [x, j])).forEach(([doc, j]) => {
       const art = document.createElement('article');
       art.className = 'l-body doc';
       art.innerHTML = `
-        <div class="doc-kind">${doc.kind === 'tech' ? '기술 문서' : '보고서'}</div>
-        <h1 class="doc-title" id="doc${k}">${esc(doc.title)}</h1>
+        <div class="doc-kind">${kindName(doc)}</div>
+        <h1 class="doc-title" id="doc${j}">${esc(doc.title)}</h1>
         <div class="doc-links"><a href="${esc(doc.url)}" target="_blank" rel="noopener">GitHub에서 원문 보기</a><span>${esc(doc.path.split('/').pop())}</span></div>`;
-      const body = renderMd(doc.md, `doc${k}`);
+      const body = renderMd(doc.md, `doc${j}`);
       art.appendChild(body); termify(body);
       $('#docs').appendChild(art);
       toc.push({ el: $('.doc-title', art), text: doc.title.split(':')[0], lv: 1 });
@@ -453,7 +478,7 @@
       tl.innerHTML = list.map(u => {
         const mo = u.date.slice(0, 7), head = mo !== month ? `<li class="month">${mo.slice(0, 4)}년 ${+mo.slice(5)}월</li>` : ''; month = mo;
         return head + `<li class="${u.kind}"><div class="d">${md(u.date)}</div>
-          <div><div class="t"><a href="#/d/${u.date}">${esc(u.title)}</a></div>${u.summary ? `<div class="s">${esc(u.summary)}</div>` : ''}</div></li>`;
+          <div><div class="t"><a href="${docHref(u)}">${esc(u.title)}</a></div>${u.summary ? `<div class="s">${esc(u.summary)}</div>` : ''}</div></li>`;
       }).join('') || '<li class="month">찾는 기록이 없음</li>';
       more.hidden = !!k || all || hit.length <= SHOWN; more.textContent = `이전 기록 ${hit.length - SHOWN}개 더 보기`;
     };
@@ -482,31 +507,17 @@
   };
 
   /* ---------- router ---------- */
-  let shown;  // date page currently rendered (null = home), so moving between reports of one date only scrolls
-  // keep a report at the top while images and diagrams above it are still loading (they push it down);
-  // stops after 8 s or as soon as the reader scrolls, clicks or types
-  let unpin = null;
-  const USER = ['wheel', 'touchstart', 'keydown', 'mousedown'];
-  const pinTo = el => {
-    if (unpin) unpin();
-    const go = () => scrollTo({ top: el.getBoundingClientRect().top + scrollY - 24, behavior: 'instant' });
-    const ro = new ResizeObserver(go), stop = () => unpin && unpin(), t = setTimeout(stop, 8000);
-    unpin = () => { ro.disconnect(); clearTimeout(t); USER.forEach(e => removeEventListener(e, stop)); unpin = null; };
-    USER.forEach(e => addEventListener(e, stop, { passive: true }));
-    ro.observe($('#docs'));
-    go();
-  };
   const route = () => {
-    if (unpin) unpin();
     const m = location.hash.match(/^#\/d\/(\d{4}-\d{2}-\d{2})(?:\/(\d+))?/);
     hideTip();
     const d = m ? m[1] : null, k = m && m[2] != null ? m[2] : null;
-    if (d !== shown) { if (d) renderDate(d); else renderHome(); shown = d; }
+    if (d) renderDate(d, k); else renderHome();
+    const here = d && docHref({ date: d, k });
     $$('#recent a.rd').forEach(a => a.classList.toggle('on', a.dataset.d === d));
-    $$('#recent a.rdoc').forEach(a => a.classList.toggle('on', a.dataset.d === d && a.dataset.k === k));
+    $$('#recent a.rdoc').forEach(a => a.classList.toggle('on', a.getAttribute('href') === here));
     side.classList.remove('open');
-    const t = k != null && document.getElementById(`doc${k}`);
-    if (t) pinTo(t); else scrollTo(0, 0);
+    // jump (not glide) to the top of the new page; the page-wide smooth scrolling is switched off just for this
+    root.style.scrollBehavior = 'auto'; scrollTo(0, 0); root.style.scrollBehavior = '';
     spy();
   };
   addEventListener('hashchange', route);
