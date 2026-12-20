@@ -119,6 +119,8 @@ STORM이 초당 10장으로 계속 그리는 동안 ArtiFixer가 같은 GPU에�
 - ArtiFixer는 28프레임(2.8초)이 모여야 한 묶음을 처리함.
 - 따라서 속도가 맞더라도 화면은 실제 시각보다 몇 초 늦게 나옴. 실차 표시에는 속도와 함께 이 지연도 줄여야 함.
 
+https://github.com/user-attachments/assets/3fddd3b3-c760-4a1f-950a-1c845be571f1
+
 ## 5. 측정 조건
 
 | 항목 | 값 |
