@@ -105,6 +105,102 @@
 * 레포 저자가 그린 전체 흐름임. 카메라와 LiDAR 로 깊이와 3D 지도를 구성한 뒤 렌더와 보정을 수행함.
 * 마지막에는 이전 결과를 현재 시점에 맞춰 섞어 시간에 따른 흔들림을 줄임.
 
+### 직접 읽는 파이프라인: 입력부터 최종 화면까지
+
+아래는 **Argoverse 2 기본 경로**를 이해하기 쉽게 풀어 그린 그림임. 화살표는 데이터의 흐름이며, 각 단계의 세부 규칙은 다음 그림과 표에서 설명함.
+
+```mermaid
+flowchart TD
+    CAM["주변 카메라 영상<br/>장면의 색과 모양"]
+    LID["LiDAR 관측<br/>측정한 거리"]
+    POSE["차량 자세 · 카메라 보정<br/>센서와 시점의 위치 관계"]
+    BOX["GT 3D 상자<br/>물체의 위치 · 크기 · 움직임"]
+
+    CAM --> DEPTH["1. 카메라별 깊이 구성<br/>LiDAR 우선 + 단안 깊이 보완"]
+    LID --> DEPTH
+    POSE --> DEPTH
+    BOX --> DEPTH
+    DEPTH --> POINT["2. 색이 있는 3D 점 생성<br/>깊이로 위치를 구하고 영상의 색을 붙임"]
+    CAM --> POINT
+    POSE --> POINT
+    POINT --> MAP["3. 점 지도 갱신<br/>배경과 움직이는 물체를 분리"]
+    BOX --> MAP
+    MAP --> RENDER["4. 가상 카메라에서 렌더<br/>점 · 차량 모형 · 도로 · 하늘"]
+    POSE --> RENDER
+    RENDER --> FIX["5. Difix 영상 보정<br/>빈 곳과 거친 화면을 다듬음"]
+    FIX --> MIX["6. 시간 안정화<br/>이전 최종 화면을 현재 시점으로 재투영해 혼합"]
+    PREV["이전 최종 화면<br/>이전 깊이 · 카메라 자세"] --> MIX
+    BOX --> MIX
+    MIX --> OUT["최종 3인칭 주행 화면"]
+
+    style DEPTH fill:#dceeff,color:#172033
+    style MAP fill:#e4f5e7,color:#172033
+    style FIX fill:#fff0ce,color:#172033
+    style OUT fill:#e6ddff,color:#172033
+```
+
+핵심은 **LiDAR와 사진으로 공간의 위치를 만들고, 그 공간을 가상 카메라에서 그린 다음 영상 모델로 보정**하는 것임. GT 3D 상자는 동적 물체를 구분하고 움직임에 맞춰 저장·재투영하는 데 사용함.
+
+### 1단계 상세: LiDAR 깊이와 Depth Anything을 어떻게 합치나?
+
+```mermaid
+flowchart TD
+    L["현재 LiDAR 관측<br/>+ 이전 최대 6회 정적 관측"] --> PROJECT["차량 자세를 이용해<br/>각 카메라 화면에 투영"]
+    P["차량 자세 · 카메라 보정"] --> PROJECT
+    PROJECT --> SPARSE["희소 LiDAR 깊이<br/>측정된 위치의 거리"]
+    SPARSE --> INTERP["LiDAR 기반 깊이 보간<br/>조건에 맞는 빈칸을 메움"]
+
+    RGB["카메라 사진"] --> DA["Depth Anything V2 Large<br/>사진의 상대 깊이 추정"]
+    DA --> ALIGN["LiDAR 측정값에 맞춰 정렬<br/>크기 · 편향 및 공간 오차 보정"]
+    SPARSE --> ALIGN
+    ALIGN --> MONO["정렬된 단안 깊이"]
+
+    INTERP --> CHOOSE{"LiDAR 기반 깊이가<br/>있는가?"}
+    MONO --> CHOOSE
+    CHOOSE -- "있음" --> USEL["LiDAR 기반 깊이 사용<br/>실제 측정 또는 보간"]
+    CHOOSE -- "없음" --> USEM["단안 추정 깊이로 보완"]
+    USEL --> FILTER["유효 영역과 깊이 경계 정리<br/>동적 물체 주변 등 제한"]
+    USEM --> FILTER
+    BOX["GT 3D 상자"] --> FILTER
+    FILTER --> RESULT["카메라별 깊이 + 사진 색<br/>→ 3D 점 생성"]
+
+    style SPARSE fill:#dceeff,color:#172033
+    style MONO fill:#fff0ce,color:#172033
+    style RESULT fill:#e4f5e7,color:#172033
+```
+
+예를 들어 LiDAR가 도로의 일부 지점을 측정하면 그 거리를 카메라 화면에 투영함. 코드의 보간 규칙으로 그 사이를 일부 채운 뒤, **그래도 LiDAR 기반 깊이가 없는 곳**에 사진으로 추정한 단안 깊이를 사용함. Depth Anything은 사진 전체에서 상대 깊이를 예측하고, LiDAR 측정값을 이용해 거리 척도를 맞춤.
+
+* **LiDAR 기반이라고 모두 직접 측정은 아님.** 실제 측정값뿐 아니라 인접 측정으로 보간한 깊이도 포함됨.
+* **단안 깊이가 모든 빈 곳에 남는 것은 아님.** 깊이 경계 등은 걸러지며, 기본 처리에서는 움직이는 물체에 단안 깊이 점을 쓰지 않고 주변 2 m의 단안 점도 제거함. 원거리 단안 점에도 제한을 둠.
+* **선택적 예외가 있음.** `halo_filter`를 켜면 전봇대처럼 LiDAR가 놓친 얇은 물체에서 단안 깊이가 보간 깊이보다 확연히 가까울 때 단안 값을 선택할 수 있음. 이 경우에도 실제 LiDAR 측정점은 우선함. `dense_movers`는 동적 물체에 단안 깊이를 쓰는 별도 선택 기능임.
+
+### 2~6단계 상세: 점 지도에서 영상까지
+
+```mermaid
+flowchart TD
+    OBS["깊이 + 사진의 색<br/>카메라별 3D 관측"] --> CLEAN["관측 정리<br/>하늘 · 깊이 경계 제거<br/>유리창 깊이 · 도로 밝기 보정"]
+    CLEAN --> SPLIT{"GT 상자로<br/>동적 물체 구분"}
+    SPLIT --> STATIC["정적 배경<br/>세계 좌표에 누적"]
+    SPLIT --> DYNAMIC["움직이는 물체<br/>물체 상자 좌표에 저장"]
+    STATIC --> SELECT["voxel별 관측 선택과 점 정리<br/>선명한 관측 유지"]
+    DYNAMIC --> SELECT
+    SELECT --> DRAW["가상 카메라에서 점 원판 렌더"]
+    DRAW --> FILL["차량 완성 모형 · 자기 차 추가<br/>빈 영역에 도로 · 하늘 채움"]
+    FILL --> DIFIX["Difix로 현재 화면 보정"]
+    DIFIX --> BLEND["이전 최종 화면을 재투영해 혼합"]
+    OLD["이전 최종 화면 + 깊이 · 자세"] --> BLEND
+    BLEND --> FINAL["최종 화면<br/>다음 프레임의 이전 화면으로 사용"]
+
+    style STATIC fill:#e4f5e7,color:#172033
+    style DYNAMIC fill:#ffe6df,color:#172033
+    style FINAL fill:#e6ddff,color:#172033
+```
+
+정적 배경은 세계 좌표에 남기고, 움직이는 물체는 GT 상자를 기준으로 따로 기억함. 가상 카메라에서 이를 그린 결과를 Difix가 보정한 뒤, 이전 최종 화면을 현재 시점에 맞춰 섞어 흔들림을 줄임. 이 시간 혼합은 물체 모양의 일관성을 완전히 보장하지는 않음.
+
+ArtiFixer는 이 기본 경로의 보정기가 아니라 **별도로 시험한 모델**임. PandaSet의 RV-Fix 경로도 별도로 구분함.
+
 **판정: 기하가 장면의 위치와 배치를 정하고, 영상 모델이 외관을 보완하는 구조임.**
 
 ### 단계별 역할
