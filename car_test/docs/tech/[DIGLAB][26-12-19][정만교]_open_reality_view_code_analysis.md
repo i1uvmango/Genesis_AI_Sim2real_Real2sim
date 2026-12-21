@@ -270,10 +270,6 @@ ArtiFixer는 이 기본 경로의 보정기가 아니라 **별도로 시험한 �
 * Difix 적용 후 flicker 값이 3.12 에서 4.01 로 증가한 실험도 기록됨.
 * 이전 화면을 강하게 섞는 것만으로 생성된 물체의 형상 일관성이 해결되지는 않음.
 
-**Difix 보정 latency 측정 영상**
-
-https://github.com/user-attachments/assets/ae18ecf9-6769-4c50-9408-4d3ad3779811
-
 ## ArtiFixer 시험 기록
 
 | 항목 | 시험 내용과 결과 | 근거 |

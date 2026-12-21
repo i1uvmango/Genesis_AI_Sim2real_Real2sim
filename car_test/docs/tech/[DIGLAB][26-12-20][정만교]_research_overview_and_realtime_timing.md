@@ -155,6 +155,25 @@ Difix는 사진을 한 장씩 1 step으로 고쳐서 빠르지만, 프레임마�
 - D3는 평균만 줄어듦. Difix를 돌리는 프레임은 41 ms로 D1과 같음.
 - 28프레임 대기가 없어 남는 지연은 STORM의 1.5초뿐임(계산값).
 
+### Difix로 바꾸면 지연은 얼마나 남는가
+
+4절의 지연 영상과 같은 주행에서 ArtiFixer만 D1 Difix 매 프레임으로 바꾼 것임. 화면 내용은 실제 Difix 출력이고, 화면에 나오는 시각은 5절의 동시 실측 시간으로 계산한 값임.
+
+![](../../res_wjdaksry/1221/realtime/latency_difix_b0771c7e.mp4)
+
+https://github.com/user-attachments/assets/ae18ecf9-6769-4c50-9408-4d3ad3779811
+
+| 구성 | 첫 화면이 나오는 시각 | 주행 중 지연 |
+|---|---|---|
+| ArtiFixer · 계산 시간 0 가정 | 3.5초 | 3.5~3.9초 |
+| ArtiFixer · RTX 4090 실측 속도 | 7.7초 | 7.7초에서 16.8초로 계속 늘어남 |
+| D1 Difix · 계산 시간 0 가정 | 1.5초 | 1.5초 |
+| **D1 Difix · RTX 4090 실측 속도** | **2.1초** | **2.1초로 일정** |
+
+- 가운데 화면(계산 시간 0 가정)은 STORM이 1.5초 뒤 사진을 기다리는 만큼만 늦고, 아래 화면(실측 속도)은 여기에 계산 0.6초가 더해져 2.1초 늦음. ArtiFixer와 달리 지연이 쌓이지 않음.
+- 더한 0.6초는 STORM 구간 생성 0.49초(Difix와 동시에 잰 366~490 ms의 큰 쪽), 렌더 0.031초, Difix 0.055초임. STORM 구간 생성이 구간 간격 0.5초에 거의 닿아 있어, 이보다 느려지면 지연이 늘기 시작함.
+- 한 번에 이어서 잰 값이 아니라 따로 잰 단계별 시간을 조립한 값임. 사진 읽기와 화면 표시 시간은 빠져 있음.
+
 ## 6. 측정 조건
 
 | 항목 | 값 |
@@ -185,6 +204,7 @@ Difix는 사진을 한 장씩 1 step으로 고쳐서 빠르지만, 프레임마�
 - 덮는 방향: 검증 주행 3개(`1c0701cc`, `0015840e`, `33a03a15`)의 실제 카메라 자세와 렌즈 안쪽 마스크로 계산함. 지평선 높이의 화소 열마다 차 기준 방위각을 구해 합침
 - Difix(5절) 스크립트: `instant_nurec/research/storm/ft/drive_unseen_10v_geo_1220.py`(STORM v4 렌더 + depth·속도 저장), `difix_temporal_1220.py`(D1·D2·D3, open-reality-view `difix_refiner.py`·`temporal_stab.py` 이식), `difix_temporal_eval_1220.py`(점수), `af_final_v4_1220.py`(v4 렌더에 ArtiFixer), `run_difix_v4_1220.sh`, `run_difix_temporal_time_1220.sh`
 - Difix 결과: `instant_nurec/results/alpamayo/difix_cmp_1220/v4/` (`scores.json`, `q/<주행>/{perframe,stab,key3}`, `af/`, `time/`)
+- Difix 지연 영상(12/21): `instant_nurec/research/storm/ft/rt_latency_video_difix_1221.py`, 결과 `instant_nurec/results/alpamayo/difix_latency_1221/` (주행 `b0771c7e`, 글자 없는 판 `latency_rv_clean.mp4`)
 - 화질 주행 4개: `d102d1a5`(정지, 시간 측정 주행), `e816da1e`, `dd5fc73b`, `2dde95eb`. 그림과 영상은 `dd5fc73b` label 94~98
 - 주행별 PSNR / LPIPS / 깜빡임 오차 (STORM · ArtiFixer · D1 · D2 · D3)
 
