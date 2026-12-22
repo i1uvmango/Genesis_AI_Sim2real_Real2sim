@@ -39,9 +39,13 @@ https://github.com/user-attachments/assets/3fddd3b3-c760-4a1f-950a-1c845be571f1
 
 https://github.com/user-attachments/assets/ae18ecf9-6769-4c50-9408-4d3ad3779811
 
-## 3. 비교 방식 — 공개 Open Reality View를 우리 주행에 적용
+## 3. 비교 방식 — 공개 Open Reality View 적용
 
 > Gaussian이 아니라 LiDAR 점 지도를 렌더하고 Difix로 다듬는 공개 레포임. 학습 없이 추론만 함.
+
+**10 · CARLA 시뮬레이션** — 위: CARLA가 그린 같은 시점의 정답 화면 | Open Reality View 결과. 아래: 입력 카메라 7대 | LiDAR
+
+https://github.com/user-attachments/assets/d95737aa-490b-4323-9bda-ce33efeff18a
 
 **02 · 주행 058** — 위: 실제 정면 카메라 | 차 뒤 novel view. 아래: 입력 카메라 6대 | LiDAR
 
@@ -62,3 +66,7 @@ https://github.com/user-attachments/assets/087d13f1-8599-442b-81b2-1fcde1802fb2
 **06 · 주행 33a03a15** — 왼쪽 실제 주행 | 오른쪽 novel view, 차 주위 360도 회전
 
 https://github.com/user-attachments/assets/862cabf7-2849-4308-884d-fd1fae733cc9
+
+**11 · 주행 058 · 30 fps 데모** — 차 뒤 novel view, 하늘색 = 주행 경로
+
+https://github.com/user-attachments/assets/203b9374-a440-4386-95a8-c17db19a2a5f
