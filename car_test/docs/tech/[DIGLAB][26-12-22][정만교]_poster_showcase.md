@@ -21,7 +21,7 @@ flowchart LR
 
 ## 1. 우리 방식 (STORM Gaussian Splatting + ArtiFixer)
 
-**07 · 대표 영상** — 차 뒤 → 차 위 시점. 미래 프레임까지 써서 미리 만든 영상임
+**07 · 대표 영상** — 차 뒤 → 차 위 시점.
 
 https://github.com/user-attachments/assets/6e48b42c-278d-4abc-a640-cdfe89ada92d
 
