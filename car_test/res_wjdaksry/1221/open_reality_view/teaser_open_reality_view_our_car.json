@@ -1,0 +1,44 @@
+{
+ "fps": 20,
+ "frames": 308,
+ "seconds": 15.4,
+ "size": [
+  1280,
+  480
+ ],
+ "crop_top": {
+  "low_camera": 160,
+  "high_camera": 240
+ },
+ "source": "Open Reality View stills, 10 Hz ticks shown twice",
+ "segments": [
+  {
+   "name": "a_sf_clear",
+   "stills": "research/open-reality-view/runs/20261221_132230_teaser_058bf960/snapshots",
+   "first_tick": 20,
+   "t0": 0.0,
+   "t1": 3.6
+  },
+  {
+   "name": "b_shops",
+   "stills": "research/open-reality-view/runs/20261221_132620_teaser_58034bc0/snapshots",
+   "first_tick": 66,
+   "t0": 3.0,
+   "t1": 7.6
+  },
+  {
+   "name": "c_trees_overcast",
+   "stills": "research/open-reality-view/runs/20261221_133002_teaser_33a03a15/snapshots",
+   "first_tick": 60,
+   "t0": 7.0,
+   "t1": 12.0
+  },
+  {
+   "name": "d_sf_reality",
+   "stills": "research/open-reality-view/runs/20261221_132230_teaser_058bf960/snapshots",
+   "first_tick": 100,
+   "t0": 11.4,
+   "t1": 15.4
+  }
+ ]
+}
