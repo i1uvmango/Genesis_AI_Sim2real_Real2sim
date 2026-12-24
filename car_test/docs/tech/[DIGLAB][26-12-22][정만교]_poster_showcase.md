@@ -23,6 +23,10 @@ flowchart LR
 
 **07 · 대표 영상** — 차 뒤 → 차 위 시점.
 
+![차 뒤에서 차 위로 이동하는 대표 영상](../../res_wjdaksry/1222/teaser_player/reality_view_teaser.webp)
+
+전체화면으로 볼 때는 아래 영상을 재생함.
+
 https://github.com/user-attachments/assets/6e48b42c-278d-4abc-a640-cdfe89ada92d
 
 ## 2. Diffusion 보정 비교 (Difix vs ArtiFixer)

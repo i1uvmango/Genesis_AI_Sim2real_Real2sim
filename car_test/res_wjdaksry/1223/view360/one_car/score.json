@@ -1,0 +1,58 @@
+{
+ "left STORM": {
+  "car_psnr": 21.437259138813197,
+  "car_ssim": 0.43593009237973196,
+  "all_psnr": 21.076713725941175,
+  "all_ssim": 0.6117546558380127,
+  "rest_psnr": 21.058515724704147,
+  "outline": 0.7004966977632271,
+  "found": 0.9245283018867925,
+  "labels": 53
+ },
+ "left STORM+preset": {
+  "car_psnr": 22.020164031124764,
+  "car_ssim": 0.5040847220510807,
+  "all_psnr": 21.17862732343955,
+  "all_ssim": 0.6190525889396667,
+  "rest_psnr": 21.12738701152018,
+  "outline": 0.9265717920267357,
+  "found": 1.0,
+  "labels": 53
+ },
+ "left STORM+AF": {
+  "car_psnr": 21.479852454747345,
+  "car_ssim": 0.42839796363182786,
+  "all_psnr": 21.46080410187809,
+  "all_ssim": 0.616452157497406,
+  "rest_psnr": 21.49030101068057,
+  "outline": 0.6904969052323755,
+  "found": 0.9056603773584906,
+  "labels": 53
+ },
+ "left STORM+preset+AF": {
+  "car_psnr": 22.172589691439025,
+  "car_ssim": 0.5111106549793819,
+  "all_psnr": 21.326433203608328,
+  "all_ssim": 0.6232462525367737,
+  "rest_psnr": 21.29715356578451,
+  "outline": 0.9103380711573474,
+  "found": 1.0,
+  "labels": 53
+ },
+ "turn STORM": {
+  "found": 0.08333333333333333,
+  "pictures": 96
+ },
+ "turn STORM+preset": {
+  "found": 1.0,
+  "pictures": 96
+ },
+ "turn STORM+AF": {
+  "found": 1.0,
+  "pictures": 96
+ },
+ "turn STORM+preset+AF": {
+  "found": 1.0,
+  "pictures": 96
+ }
+}
