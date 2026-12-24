@@ -361,4 +361,51 @@ RTX 4090 한 장, 720×270 화면에서 다른 작업 없이 잰 값임. 사진�
 
 세 가지 모두 추가 학습이 없는 확인이며, 아직 시작하지 않음.
 
+<details>
+<summary><b>구현 세부와 재현 정보</b> — 깊이 추정 · 피드포워드 구성 · 실제 디텍션 · 크롭 및 보정 경위 펼치기</summary>
+
+### 1. LiDAR 없는 깊이 추정과 자차 위치 사용 범위
+
+- **추론 시 LiDAR 점군 미사용:** 정면 실시간과 360도 파이프라인 모두 런타임에 LiDAR 포인트(`pts_*`)를 읽지 않음. 360도 렌더러가 `lidar.npz`를 여는 부분은 자차 궤적(`traj`)만 읽어 자차 배치와 거리 기준에 쓰고, 정면 실시간은 보정된 카메라 자세(`cams.npz`, `POSE`)만 씀. 실차 적용 시 이 자차 위치는 Odometry/Localization 출력으로 대체함.
+- **대상별 거리 추정:** 정면의 배경·동적 점은 피드포워드 STORM이 예측한 3D Gaussian 깊이를 쓰고, 360도의 차량은 5카메라 STORM 점으로 맞춘 노면 평면 + STORM 깊이 + 다중 시점 윤곽 IoU 정합(`track8g.py`), 보행자는 발과 노면 교점 + 인체 평균 높이(1.65 m) + STORM 깊이의 로그 가중 평균(`folk7.py`)으로 3D 위치를 구함.
+- **LiDAR 사용처:** 동적 Gaussian 학습(`STORMDyn`)의 정답 감독 신호와 [깊이 검증](%5BDIGLAB%5D%5B26-12-22%5D%5B정만교%5D_temporal_depth_research.md) 및 다중 카메라 거리 일치도 측정(`align_test.py`)에만 자(ruler)로 사용함.
+
+### 2. 피드포워드 장면 구성 (배경 · 정적 · 동적 Gaussian)
+
+- **피드포워드 동적 Gaussian 백본 (`STORMDyn`):** `STORM-B/8`(5카메라 10조각, 240×160, 0.5초 간격 4시각)을 12/23에 파인튜닝해, 점별 속도 보정($5\delta_p$)·동적 확률($\sigma(\text{dyn\_logit})$)·시간 감쇠($\beta=0.3\text{s}$)를 한 번의 forward pass로 함께 예측함. 정면 단독 비교에서 차량 미인식률이 21.4%에서 4.5%로 감소함([학습 문서](%5BDIGLAB%5D%5B26-12-23%5D%5B정만교%5D_storm_dynamic_gaussian_finetuning.md)).
+- **배경 · 정적 장면 유지 (`Memory2`):** 360도에서는 최신 STORM 패스 점 중 과거 프레임 중복을 제거하고(`fresh`), 각 Gaussian을 2×2로 세분화해 고해상도 원본 사진 화소 색을 입힘(`cut`). 차 뒤·아래 등 최신 패스가 보지 못하는 정적 배경은 이전 패스 점 저장소(`Memory2`)로 유지하며, 새 패스가 뚫고 보는 점은 제거함. 지평선 위 하늘·원거리는 최신 사진 방향 룩업(`far3`), 지평선 아래 빈 곳은 주변 색 보간(`carry`)으로 채움.
+- **배경 3D 저장소 대안 미채택 이유:** ArtiFixer와 Depth Anything 3로 보정한 배경을 3D 저장소에 쌓는 경로(`view360_1223/background`)도 시험했으나 블록 끝(최대 2.4초 뒤) 사진을 참조해 실시간 파이프라인에서는 `Memory2` 경로를 유지함.
+
+### 3. 데이터셋 ROI 상자 대신 실제 디텍션 · 트래킹 사용
+
+- **데이터셋 3D 상자 제거:** 정면과 360도 런타임 모두 PhysicalAI-AV 데이터셋의 3D 라벨 상자(`trk/labels`, `obstacle.offline`)를 입력으로 쓰지 않고 카메라 기반 실제 디텍션으로 대체함.
+- **정면 실시간 (`front.py`):** 매 프레임 `YOLO11x-seg`를 직접 추론해 보행자 윤곽(`people()`)을 추출함. (카메라 단독 3D 상자 추정 실험에서는 `YOLO11x + ByteTrack`과 다중 거리 단서·EKF로 40 m 내 사람 0.86 m, 차량 0.77 m 오차, 프레임당 약 74 ms를 확인함.)
+- **360도 (`track8g.py`, `folk7.py`):** 5대 카메라 영상에 `YOLO11x-seg`를 배치로 추론해 차량·보행자 윤곽을 얻음. 차량은 다중 시점 윤곽 IoU 정합과 `SigLIP 2` 외형 유사도로 `MAD-Cars` 21종 중 차종·3D 위치·방향·속도를 추적하고, 보행자는 다중 시점 가중 최소제곱으로 위치·속도·보행 방향을 추적함. 데이터셋 라벨은 성능 채점(`det_n.py`, `ev5b.py`, `ev7.sh`)에만 사용함.
+
+### 4. 동적 객체 크롭 · 보정 발전 경과와 구현 세부
+
+- **정면 크롭·보정의 발전 (12/22 → 12/24):**
+  - 12/22 초기에는 `YOLO11x-seg`로 사람 윤곽만 크롭해 이전 사진 화소를 붙이고 ArtiFixer로 보정 + 색을 되돌렸으나(미인식 사람 36.1%→5.9%), 배경 경계가 어긋나 화면 전체 화질이 23.51 dB에 머묾([기록](%5BDIGLAB%5D%5B26-12-22%5D%5B정만교%5D_temporal_depth_research.md)).
+  - 이에 화면 전체 화소를 3D 이동식으로 옮기는 방식으로 발전시켜 30.28 dB(12/22) → 추천 3판 76–78 ms · 31.80 dB(12/23, 사람 5.7%, 차량 2.4%)를 달성함([실시간 문서](%5BDIGLAB%5D%5B26-12-23%5D%5B정만교%5D_realtime_storm_dynamic_pipelines.md)).
+  - 12/24 정면 실시간(`front.py`, `af_fast3.py`)에서는 `STORMDyn` 위에 저속(20 km/h 이하 선형 페이드, 30 km/h 이상 0)에서 `YOLO11x-seg` 사람 화소(`people_layer`)를 **ArtiFixer 앞·뒤 모두**에 넣고, `lightx2v` 인코더 + 2단계(`0-3`) + `torch.compile` 원본 디코더(`wanc`) + `guard.py` 내용 검사를 결합해 프레임당 77–90 ms(ArtiFixer 51 ms)로 실시간을 맞춤.
+- **360도 차량 뷰 크롭·상상 및 빠른 정리 (`painter_h.py`, `stream360k.py`, `af_fast9.py`):**
+  - 360도에서 근거리 차량(20 m)과 보행자(15 m)는 형상 프리셋(`MAD-Cars` 21대 / `CARLA` 보행자)을 놓음. 차량을 처음 만날 때 `PainterH.own_photos()`가 해당 차량의 과거 관측 뷰(최대 6장)를 차량 중심 시점으로 크롭·리프레임해 참조 사진으로 넣고, 차량 둘레 25장에 대해 4단계 ArtiFixer를 1회 실행(대당 약 7초)함. 이때 찍힌 면은 주행 영상 화소 색(`Skin`, `paintrule`)을 강하게 유지하고(비중 1.0, 대칭면 0.6–0.7), 안 찍힌 면만 상상해(비중 0.4–0.45) 3D 프리셋 Gaussian에 fitting함.
+  - 매 프레임 정리(`stream360k.py` + `af_fast9.py`)는 한 장씩 2단계(`ONE=1`, `STEPS=0-3`, `WIN=1`, `SINK=0`, `DEC=wanc`, `PENC=light`, 참조 2장 토큰만 사용 `TOK=1 TOP=2`, `RB=32`)로 실행해 프레임당 301 ms(초기화 포함 312 ms, GPU 메모리 12.3 GB)로 단축함. 여기에 3D 모션 기반 대역 분리 시간 누적 안티앨리어싱(`Past`, `BANDS=.7:.5:.7:.4:2:2`)과 물체별 내용 검사(`there()`, `GUARD=4`), 1,200 px 미만 보행자 원본 유지(`PSM=1200`), 햇빛 번짐 제거(`clear.py`), 티저 자차 42만 개 원판 Gaussian(`OwnTeaser`) 후합성을 결합함.
+
+### 5. 관련 코드 위치 (`instant_nurec/research/storm/ft/`)
+
+| 역할 | 스크립트 / 모듈 |
+|---|---|
+| 피드포워드 동적 Gaussian 모델·학습 | `storm_dyn.py`, `train_ft5_dyn.py` |
+| 카메라 기반 2D/3D 검출·추적 (정면) | `cam_det_1222.py`, `cam_boxes_1222.py`, `cam_motion_1223.py`, `cam_stage_1223.py` |
+| 정면 실시간 전체 화소 추천 3판 | `third_edition_1223/rt3f_shape_1223.py`, `third_edition_1223/live.py`, `rt2_live_1223.py` |
+| 정면 실시간 STORM + 경량 ArtiFixer + 저속 사람 화소 | `front_realtime_1224/front.py`, `af_fast3.py`, `af_live.py`, `guard.py`, `lines.txt` |
+| 360도 카메라 기반 차량·보행자 검출·추적 | `view360_1224/fast/track8g.py`, `view360_1223/near/folk7.py`, `view360_1223/near/own.py` |
+| 360도 정적 배경 메모리·화소 세분화 | `view360_1223/scene/scene360.py`, `view360_1223/scene/fine360.py`, `view360_1224/clear.py` |
+| 360도 차량 외형 크롭·상상 페인팅·자차 모델 | `view360_1224/look/near_h2.py`, `painter_h.py`, `paintrule.py`, `ownteaser.py`, `whole15.sh` |
+| 360도 1프레임 경량 ArtiFixer · 대역 분리 TAA · 내용 검사 | `view360_1224/fast/stream360k.py`, `af_fast9.py`, `run_final.sh`, `view360_1224/guard0.py` |
+| 깊이 일치도·DA3·FreeForward4D 비교 | `view360_1224/align_test.py`, `freeforward4d_1224/` |
+
+</details>
+
 ## next step
