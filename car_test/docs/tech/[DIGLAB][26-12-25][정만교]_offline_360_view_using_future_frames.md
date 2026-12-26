@@ -1,5 +1,7 @@
 # Offline 360 View (Using Future Frames): 주행 전체 사진에 배경 하나를 맞추면 깨진 곳이 사라지는가?
 
+> 이 내용은 [360 View 최종 pipeline](%5BDIGLAB%5D%5B26-12-26%5D%5B%EC%A0%95%EB%A7%8C%EA%B5%90%5D_view360_final_pipeline.md) 문서로 합침. 여기에는 자세한 기록만 남김.
+
 **전체 연구에서의 위치**
 
 ```mermaid
