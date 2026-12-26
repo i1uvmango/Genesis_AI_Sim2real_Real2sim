@@ -73,7 +73,7 @@ flowchart TD
 
 1. **12/23 저녁, 출발.** 정면 실시간 view를 차 밖에서 빙 둘러보는 view로 넓힘. 카메라 다섯 대의 사진을 STORM에 넣고 ArtiFixer로 다듬음.
 2. **12/24 낮, 차의 모양을 3D model로.** 가까운 차가 찢김. 8 m 안에 있는 차는 화면에 보이는 면의 62%가 한 번도 찍히지 않은 면이었음. 모양은 3D model, 색은 주행 사진으로 나눔.
-3. **12/24 낮, 한 frame씩 생성.** ArtiFixer를 4-frame chunk에서 한 frame씩으로 바꿔, 방향을 돌릴 때의 latency를 5.5초에서 0.4초로 줄임.
+3. **12/24 낮, 한 frame씩 생성.** ArtiFixer를 4-frame chunk에서 한 frame씩으로 바꿔, scene을 미리 계산해 둔 조건에서 방향을 돌릴 때의 latency를 2.0초에서 0.4초로 줄임(부분별 시간을 더한 계산값).
 4. **12/24 저녁, 다른 주행에서 무너짐.** 저녁 도로와 주차장에서 주차된 차의 45%가 90도 돌아감. 이때부터 네 주행 모두에서 통하는 규칙만 남기기로 함.
 5. **12/24 밤–12/25 아침, 화질의 기준을 만듦.** 17초의 사진 전체에 배경 하나를 맞춰 안개와 찢김을 없앰. Future frame을 쓰고 준비에 약 25분이 걸려 기준으로만 남김. [Offline 360 View](%5BDIGLAB%5D%5B26-12-25%5D%5B%EC%A0%95%EB%A7%8C%EA%B5%90%5D_offline_360_view_using_future_frames.md)
 6. **12/25 낮, past frame만 쓰기로 함.** 사진이 들어올 때마다 배경 map을 키우는 방식으로 다시 만듦.
@@ -228,7 +228,7 @@ flowchart TD
 | 문제 | 원인 | 고친 방법 | 확인한 값 |
 |---|---|---|---|
 | 가까운 차가 찢김 | 360 view에서 보이는 면이 대부분 찍힌 적 없음 | 모양은 3D model, 찍힌 면의 색은 사진, 나머지는 ArtiFixer가 한 번만 생성 | 최종판의 20 m 안 recall 88–98% |
-| 돌릴 때 5.5초를 기다림 | ArtiFixer가 4-frame chunk를 모아야 그리기 시작함 | 한 frame씩, denoising 4 step을 2 step으로 | 약 0.4초 |
+| 돌릴 때 2.0초를 기다림 (scene은 미리 계산해 둠) | ArtiFixer가 4-frame chunk를 모아야 그리기 시작함 | 한 frame씩, denoising 4 step을 2 step으로 | 약 0.4초 (같은 조건의 계산값) |
 | 도로 texture가 뭉개짐 | 조금씩 다른 depth의 point들이 평균됨 | 가장 잘 찍힌 frame 한 장의 texture를 씀 | 도로 texture의 세기가 실제 사진의 56 → 86% |
 | 반대 차로의 차가 떠 보임 | 우리 차 밑의 평면을 옆으로 늘려 높이를 정함 | 그 자리의 ground height map에서 읽음 | 저녁 도로 12–20 m에서 0.34 → 0.09 m |
 | 시간을 줄이자 차종이 더 틀림 | BEV tracker는 크기만 알려 줌 | 키 1.56 m로 낮은 차와 높은 차를 먼저 가름 | 차종이 맞은 비율 81 → 74 → 80% |
