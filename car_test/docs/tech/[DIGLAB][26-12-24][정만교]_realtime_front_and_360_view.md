@@ -34,7 +34,7 @@ flowchart TD
 
 윗줄은 실제 사진과 ArtiFixer에 넣기 전 화면, 아랫줄은 ArtiFixer 원래 설정과 실시간 설정임. 도로와 건물의 번짐이 줄었고, 막 들어오는 차도 지워지지 않고 남음.
 
-차 밖에서 둘러보는 360도 화면은 [360 View 최종 pipeline](%5BDIGLAB%5D%5B26-12-26%5D%5B%EC%A0%95%EB%A7%8C%EA%B5%90%5D_view360_final_pipeline.md) 문서 하나로 모음.
+차 밖에서 둘러보는 360도 화면은 [Online 360 View 최종 pipeline](%5BDIGLAB%5D%5B26-12-26%5D%5B%EC%A0%95%EB%A7%8C%EA%B5%90%5D_view360_final_pipeline.md) 문서 하나로 모음.
 
 ## 지금까지 무엇을 했는가
 
@@ -56,7 +56,7 @@ flowchart TD
 8. **저속일 때 사람만 사진 화소로 바꿈.** 20 km/h까지 켜고 30 km/h에서 꺼짐.
 9. **사진 화소를 ArtiFixer 앞과 뒤 중 어디에 넣을지 비교함.** 앞뒤 모두 넣기로 정함.
 10. **정면을 실시간으로 만듦.** ArtiFixer를 학습 없이 그림당 129 ms에서 51 ms로 줄임.
-11. **360도 화면으로 넓힘.** 과정과 최종 방식은 [360 View 최종 pipeline](%5BDIGLAB%5D%5B26-12-26%5D%5B%EC%A0%95%EB%A7%8C%EA%B5%90%5D_view360_final_pipeline.md)에 있음.
+11. **360도 화면으로 넓힘.** 과정과 최종 방식은 [Online 360 View 최종 pipeline](%5BDIGLAB%5D%5B26-12-26%5D%5B%EC%A0%95%EB%A7%8C%EA%B5%90%5D_view360_final_pipeline.md)에 있음.
 
 ArtiFixer는 NVIDIA가 공개한 네 단계 모델(1.3B)의 가중치를 그대로 씀. LiDAR는 거리를 확인하는 자로만 씀.
 

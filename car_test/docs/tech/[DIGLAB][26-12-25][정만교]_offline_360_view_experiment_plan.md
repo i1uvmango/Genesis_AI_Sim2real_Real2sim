@@ -1,14 +1,14 @@
-# Offline 360 View (Using Future Frames): 주행 전체 사진에 배경 하나를 맞추면 깨진 곳이 사라지는가?
+# Experiment Plan: Offline 360 View Using Future Frames
 
-> 이 내용은 [360 View 최종 pipeline](%5BDIGLAB%5D%5B26-12-26%5D%5B%EC%A0%95%EB%A7%8C%EA%B5%90%5D_view360_final_pipeline.md) 문서로 합침. 여기에는 자세한 기록만 남김.
+> 이 내용은 [Online 360 View 최종 pipeline](%5BDIGLAB%5D%5B26-12-26%5D%5B%EC%A0%95%EB%A7%8C%EA%B5%90%5D_view360_final_pipeline.md) 문서로 합침. 여기에는 자세한 기록만 남김.
 
 **전체 연구에서의 위치**
 
 ```mermaid
 flowchart LR
     A["LiDAR 없이<br/>사람과 차량 그리기"] --> B["정면 실시간 화면과<br/>360도 화면"]
-    B --> C["현재 · 배경 하나로 맞춰<br/>깨진 원인 찾기"]
-    C --> D["지나온 사진만으로<br/>360도 화면 잇기"]
+    B --> C["현재 · Offline 360 View<br/>배경 하나로 맞춰<br/>깨진 원인 찾기"]
+    C --> D["Online 360 View<br/>지나온 사진만 사용"]
     D --> E["찍힌 색 보호와<br/>새 사진 교정"]
     E --> F["Reality View"]
     style C fill:#FFE3B3,stroke:#B45309,stroke-width:3px,color:#172033
@@ -27,7 +27,7 @@ flowchart TD
 
 ## 요약
 
-**쉽게 말하면** 17초 동안 찍은 사진을 모두 모아 배경을 한 번에 맞췄더니, 차 밖에서 보는 화면의 안개와 찢어진 건물, 모양이 바뀌던 차가 사라짐. 다만 나중에 찍힌 사진까지 쓰고 준비가 20분 넘게 걸려 주행 중에는 쓸 수 없음.
+**쉽게 말하면** 이 문서는 **Offline** 방식(나중에 찍힌 future frame까지 사용)임. 17초 동안 찍은 사진을 모두 모아 배경을 한 번에 맞췄더니, 차 밖에서 보는 화면의 안개와 찢어진 건물, 모양이 바뀌던 차가 사라짐. 다만 나중에 찍힌 사진까지 쓰고 준비가 20분 넘게 걸려 주행 중에는 쓸 수 없음.
 
 **결과** 서 있는 배경의 같은 자리가 1초 사이에 바뀌는 밝기(0–255, 작을수록 좋음)가 네 주행에서 8.7–16.6에서 3.9–7.7로 줄어듦. 네 주행에 같은 프로그램과 같은 기준값을 썼고 장면마다 손으로 고친 값은 없음.
 
